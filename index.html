@@ -318,7 +318,7 @@ footer{border-top:1px solid var(--line);background:var(--bg2)}
 </section>
 
 <section class="wrap" id="shop" style="padding-top:1rem">
-  <div class="sec-head"><div><h2>Shop the collection</h2><p>Placeholder catalog — swap in your real products &amp; photos.</p></div></div>
+  <div class="sec-head"><div><h2>Shop the collection</h2><p>Tap any product for details. Fast shipping and 30-day returns.</p></div></div>
   <div class="filters" id="filters"></div>
   <div class="grid" id="grid"></div>
 </section>
@@ -442,6 +442,55 @@ var CATTILES=[
   ['Clean','Clean & detail','Cleaning gel, vacuums and towels',IC.clean]
 ];
 
+/* ===== Shopify Storefront API ===== */
+var SHOP_DOMAIN='k12k1f-p8.myshopify.com';
+var SF_TOKEN='a8fe3124fa34c8f1d841ce6e06adc68e';
+var SF_API='2026-10';
+var SF_URL='https://'+SHOP_DOMAIN+'/api/'+SF_API+'/graphql.json';
+function sfQuery(query,variables){
+  return fetch(SF_URL,{method:'POST',headers:{'Content-Type':'application/json','X-Shopify-Storefront-Access-Token':SF_TOKEN},body:JSON.stringify({query:query,variables:variables||{}})}).then(function(r){return r.json();});
+}
+var CATLABEL={Display:'Smart display',Mounts:'Mounts',Power:'Charging',Lighting:'Lighting',Org:'Organization',Clean:'Clean & detail'};
+var CATICON={Display:IC.display,Mounts:IC.mount,Power:IC.power,Lighting:IC.light,Org:IC.org,Clean:IC.clean};
+var CATDESC={Display:'Wireless CarPlay & smart screens',Mounts:'Magnetic and vent phone mounts',Power:'Fast car chargers',Lighting:'LED kits & projectors that set the mood',Org:'Organizers, fillers and trays',Clean:'Cleaning gel, vacuums and more'};
+var CATTILE_NAME={Display:'Smart display',Mounts:'Mounts & holders',Power:'Power & charging',Lighting:'Ambient lighting',Org:'Organization',Clean:'Clean & detail'};
+function classify(t){
+  var s=(t||'').toLowerCase();
+  if(/carplay|car play|android auto/.test(s))return 'Display';
+  if(/vacuum|cleaning|cleaner|\bgel\b|towel|microfiber|detail|polish|\bwash\b|\bwax\b/.test(s))return 'Clean';
+  if(/\bled\b|light|lamp|projector|ambient|rgb|glow|neon|coaster|sunset/.test(s))return 'Lighting';
+  if(/mount|holder|cradle/.test(s))return 'Mounts';
+  if(/charg|\busb\b|power|adapter|cable/.test(s))return 'Power';
+  if(/organizer|organiser|\bgap\b|\bseat\b|tray|storage|filler/.test(s))return 'Org';
+  return 'Power';
+}
+function withW(u,w){if(!u)return u;return u+(u.indexOf('?')>-1?'&':'?')+'width='+w;}
+function mapProduct(n){
+  var v=(n.variants&&n.variants.nodes&&n.variants.nodes[0])||null;
+  var price=v?parseFloat(v.price.amount):parseFloat(n.priceRange.minVariantPrice.amount);
+  var cmp=(n.compareAtPriceRange&&n.compareAtPriceRange.minVariantPrice)?parseFloat(n.compareAtPriceRange.minVariantPrice.amount):0;
+  var cat=classify(n.title+' '+(n.productType||'')+' '+((n.tags||[]).join(' ')));
+  var img=n.featuredImage?n.featuredImage.url:'';
+  return {id:n.handle,variantId:v?v.id:null,name:n.title,cat:cat,catL:CATLABEL[cat]||'',
+    price:price,was:(cmp&&cmp>price)?cmp:0,tag:(cmp&&cmp>price)?'Sale':'',
+    img:withW(img,900),ic:CATICON[cat]||IC.display,desc:(n.description||'').trim()||FALLBACK,
+    avail:v?v.availableForSale:true};
+}
+function rebuildCats(){
+  var present={};P.forEach(function(p){present[p.cat]=true;});
+  var order=['Display','Mounts','Power','Lighting','Org','Clean'];
+  CATS=[['all','All']];CATTILES=[];
+  order.forEach(function(c){if(present[c]){CATS.push([c,CATLABEL[c]]);CATTILES.push([c,CATTILE_NAME[c],CATDESC[c],CATICON[c]]);}});
+}
+function renderAll(){rebuildCats();renderCats();renderFilters();renderGrid();}
+function loadProducts(){
+  var q="{ products(first:60,sortKey:CREATED_AT,reverse:true){ nodes { title handle description productType tags featuredImage{url} priceRange{minVariantPrice{amount currencyCode}} compareAtPriceRange{minVariantPrice{amount}} variants(first:1){nodes{id availableForSale price{amount}}} } } }";
+  return sfQuery(q).then(function(d){
+    var nodes=d&&d.data&&d.data.products&&d.data.products.nodes;
+    if(nodes&&nodes.length){P=nodes.map(mapProduct);}
+    renderAll();
+  }).catch(function(){renderAll();});
+}
 var active='all';
 function imgCell(p){return p.img?"<img src='"+p.img+"' alt='"+p.name+"'>":"<span class='ph'>"+p.ic+"</span>";}
 function renderCats(){document.getElementById('cats').innerHTML=CATTILES.map(function(c){return "<div class='cat' onclick=\"filterCat('"+c[0]+"')\"><div class='ci'>"+c[3]+"</div><div><h3>"+c[1]+"</h3><p>"+c[2]+"</p></div></div>";}).join('');}
@@ -475,7 +524,18 @@ function addItem(id,btn){var p=P.find(function(x){return x.id===id;});var e=cart
 function removeItem(id){cart=cart.filter(function(x){return x.id!==id;});syncUI();renderCart();}
 function openCart(){document.getElementById('veil').classList.add('open');document.getElementById('drawer').classList.add('open');document.body.style.overflow='hidden';}
 function closeCart(){document.getElementById('veil').classList.remove('open');document.getElementById('drawer').classList.remove('open');document.body.style.overflow='';}
-function checkout(){if(!cart.length){toast('Your cart is empty');return;}toast('Connect your Shopify checkout here');}
+function checkout(){
+  if(!cart.length){toast('Your cart is empty');return;}
+  var lines=cart.filter(function(i){return i.variantId;}).map(function(i){return {merchandiseId:i.variantId,quantity:i.qty};});
+  if(!lines.length){toast('Checkout unavailable — please refresh');return;}
+  var btn=document.querySelector('.chk');if(btn){btn.dataset.l=btn.textContent;btn.textContent='Starting checkout…';btn.disabled=true;}
+  var m="mutation($lines:[CartLineInput!]!){ cartCreate(input:{lines:$lines}){ cart{ checkoutUrl } userErrors{ field message } } }";
+  sfQuery(m,{lines:lines}).then(function(d){
+    var c=d&&d.data&&d.data.cartCreate;var url=c&&c.cart&&c.cart.checkoutUrl;
+    if(url){window.location.href=url;return;}
+    toast('Checkout error — try again');if(btn){btn.textContent=btn.dataset.l||'Checkout';btn.disabled=false;}
+  }).catch(function(){toast('Checkout error — try again');if(btn){btn.textContent=btn.dataset.l||'Checkout';btn.disabled=false;}});
+}
 
 function toggleMenu(){var o=document.getElementById('mmenu').classList.toggle('open');document.getElementById('mveil').classList.toggle('open',o);document.getElementById('ham').classList.toggle('on',o);document.body.style.overflow=o?'hidden':'';}
 function closeMenu(){document.getElementById('mmenu').classList.remove('open');document.getElementById('mveil').classList.remove('open');document.getElementById('ham').classList.remove('on');document.body.style.overflow='';}
@@ -514,7 +574,9 @@ function renderQuick(){document.getElementById('cq').innerHTML=Object.keys(CA).m
 function startChat(){cpush('bot','Hey! Welcome to Surge. Pick a question below and I will help right away — or email support@surgeautoparts.com.');renderQuick();}
 function chatAsk(k){var it=CA[k];if(!it)return;cpush('user',it.q);setTimeout(function(){cpush('bot',it.a);},350);}
 
-renderCats();renderFilters();renderGrid();syncUI();
+syncUI();
+document.getElementById('grid').innerHTML="<div style='grid-column:1/-1;text-align:center;color:var(--muted);padding:2.5rem 0'>Loading products…</div>";
+loadProducts();
 </script>
 </body>
 </html>
