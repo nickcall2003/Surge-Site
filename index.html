@@ -1,0 +1,730 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Surge Auto Parts — Upgrade Every Drive</title>
+<meta name="description" content="Car tech and interior upgrades that install in seconds. Wireless CarPlay adapters, mounts, chargers, LED kits, cleaning gear and more.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0b0f16;--panel:#141b25;--panel2:#1b2432;
+  --line:rgba(120,190,255,.1);--line2:rgba(120,190,255,.22);
+  --w:#eaf2fb;--muted:#7d8da0;--muted2:#a7b6c8;
+  --accent:#19c3ff;--accent2:#2f6bff;--accent-dim:rgba(25,195,255,.14);
+  --D:'Archivo',sans-serif;--B:'Inter',sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--w);font-family:var(--B);line-height:1.6;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+a{color:inherit;text-decoration:none}
+img{display:block;max-width:100%}
+::selection{background:var(--accent);color:#0b0f16}
+
+/* ===== THE HIGHWAY — full-page road behind everything ===== */
+.highway{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden;
+  background:
+    radial-gradient(120% 60% at 50% -10%,rgba(25,195,255,.06),transparent 60%),
+    linear-gradient(180deg,#0a0e15 0%,#0b0f16 30%,#0b0f16 100%);
+  perspective:520px}
+/* asphalt plane tilting into the distance */
+.highway .asphalt{position:absolute;left:50%;top:40%;width:260%;height:160%;transform:translateX(-50%) rotateX(62deg);transform-origin:top center;
+  background:linear-gradient(180deg,#14181e 0%,#191e25 55%,#1d232b 100%)}
+/* edge lines of the lane, converging up to the horizon */
+.highway .edge{position:absolute;top:40%;bottom:-20%;width:3px;background:linear-gradient(180deg,rgba(25,195,255,0),rgba(25,195,255,.5));transform-origin:top}
+.highway .edge.l{left:50%;transform:translateX(-50%) rotate(14.5deg)}
+.highway .edge.r{left:50%;transform:translateX(-50%) rotate(-14.5deg)}
+/* center dashed line, animated by scroll via --road */
+.highway .center{position:absolute;left:50%;top:40%;bottom:-10%;width:10px;transform:translateX(-50%);overflow:hidden}
+.highway .center .seg{position:absolute;left:50%;width:10px;height:70px;transform:translateX(-50%);
+  background:repeating-linear-gradient(180deg,rgba(255,255,255,.55) 0 36px,transparent 36px 72px);
+  top:0;bottom:-72px;animation:roadscroll 2.4s linear infinite;
+  animation-delay:calc(var(--road,0) * -1s)}
+@keyframes roadscroll{from{background-position-y:0}to{background-position-y:72px}}
+/* soft horizon glow where road meets sky */
+.highway .horizon{position:absolute;left:0;right:0;top:39%;height:2px;background:linear-gradient(90deg,transparent,rgba(25,195,255,.35),transparent);box-shadow:0 0 30px 6px rgba(25,195,255,.12)}
+/* passing light streaks the length of the page */
+.hw-streak{position:fixed;height:2px;border-radius:2px;z-index:0;pointer-events:none;opacity:0;animation:hwpass 3.4s linear infinite}
+.hw-streak.l{left:30%;background:linear-gradient(90deg,transparent,rgba(120,180,255,.6))}
+.hw-streak.r{right:30%;background:linear-gradient(270deg,transparent,rgba(160,90,255,.6))}
+.hw-streak.a{top:44%;width:70px;animation-delay:0s}
+.hw-streak.b{top:46%;width:90px;animation-delay:1.7s}
+.hw-streak.c{top:43%;width:60px;animation-delay:2.6s}
+@keyframes hwpass{0%{opacity:0;transform:translateY(0) scaleX(.3)}8%{opacity:.8}100%{opacity:0;transform:translateY(60vh) scaleX(2.2)}}
+@media(prefers-reduced-motion:reduce){.highway .center .seg,.hw-streak{animation:none}}
+
+/* ===== ELECTRIC CURRENT — a charge pulse that races the edge of the hero visual ===== */
+.hero-visual{--surge:0}
+.hero-visual::before{content:'';position:absolute;inset:-2px;border-radius:22px;padding:2px;z-index:3;pointer-events:none;
+  background:conic-gradient(from var(--spin,0deg),transparent 0deg,transparent 300deg,var(--accent) 340deg,#8fe3ff 355deg,transparent 360deg);
+  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;
+  animation:surgespin 3.2s linear infinite;opacity:.9}
+@property --spin{syntax:'<angle>';initial-value:0deg;inherits:false}
+@keyframes surgespin{to{--spin:360deg}}
+@media(prefers-reduced-motion:reduce){.hero-visual::before{animation:none;opacity:.4}}
+/* fallback for browsers without @property: a steady glowing ring */
+@supports not (background:conic-gradient(from 0deg,red,blue)){.hero-visual::before{background:none;border:2px solid rgba(25,195,255,.4);box-shadow:0 0 20px rgba(25,195,255,.3)}}
+
+/* exit signs get an electric scan when they light up */
+.pcard.pass::after{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,transparent,var(--accent),transparent);animation:scan 1.4s ease-out 1;z-index:4}
+@keyframes scan{from{transform:translateY(0);opacity:1}to{transform:translateY(100%);opacity:0}}
+@media(prefers-reduced-motion:reduce){.pcard.pass::after{animation:none;opacity:0}}
+
+/* content rides above the road */
+nav,.hero,.strip,.section,.cta-band,footer,.drawer,.pdp,.modal-veil,.toast,.chat-fab,.chat-panel,.mmenu{position:relative;z-index:2}
+
+/* ===== SCROLL SPEEDOMETER (fixed, climbs as you scroll) ===== */
+.hud{position:fixed;left:1.3rem;bottom:1.4rem;z-index:40;display:flex;align-items:baseline;gap:.35rem;font-family:var(--D);color:var(--accent);background:rgba(10,13,18,.72);border:1px solid var(--line2);padding:.5rem .8rem;border-radius:10px;backdrop-filter:blur(8px);opacity:0;transform:translateY(10px);transition:opacity .4s,transform .4s;pointer-events:none}
+.hud.show{opacity:1;transform:translateY(0)}
+.hud b{font-size:1.5rem;font-weight:800;letter-spacing:-.03em;min-width:2.4ch;text-align:right}
+.hud span{font-size:.6rem;color:var(--muted);letter-spacing:.14em}
+
+/* ===== HEADLIGHT — soft glow that follows the cursor ===== */
+.headlight{position:fixed;inset:0;z-index:1;pointer-events:none;opacity:0;transition:opacity .6s;
+  background:radial-gradient(260px 260px at var(--hx,50%) var(--hy,40%),rgba(150,215,255,.09),rgba(110,180,255,.04) 40%,transparent 68%);
+  mix-blend-mode:screen}
+.headlight.on{opacity:1}
+@media(hover:none){.headlight{display:none}}
+
+/* ===== IGNITION SECTION REVEALS — sections power on as you reach them ===== */
+.section,.cta-band,.strip{opacity:0;transform:translateY(22px);transition:opacity .6s ease,transform .6s ease}
+.section.lit,.cta-band.lit,.strip.lit{opacity:1;transform:translateY(0)}
+@media(prefers-reduced-motion:reduce){.section,.cta-band,.strip{opacity:1;transform:none;transition:none}}
+
+/* ===== WIPER LOADER — first-load screen with a windshield-wiper swipe ===== */
+.loader{position:fixed;inset:0;z-index:999;background:#080b11;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:1.4rem;transition:opacity .6s,visibility .6s}
+.loader.gone{opacity:0;visibility:hidden;pointer-events:none}
+.loader .wind{position:relative;width:150px;height:150px;border-radius:14px;overflow:hidden;background:linear-gradient(180deg,#121821,#0d1218);border:1px solid var(--line2)}
+.loader .wind::before{content:'';position:absolute;inset:0;background:
+  radial-gradient(2px 2px at 25% 35%,rgba(255,255,255,.35),transparent),
+  radial-gradient(2px 2px at 65% 55%,rgba(255,255,255,.3),transparent),
+  radial-gradient(2px 2px at 45% 70%,rgba(255,255,255,.25),transparent),
+  radial-gradient(2px 2px at 80% 25%,rgba(255,255,255,.3),transparent),
+  radial-gradient(2px 2px at 35% 20%,rgba(255,255,255,.25),transparent);animation:rainfade 1.4s linear infinite}
+@keyframes rainfade{0%,100%{opacity:.5}50%{opacity:.9}}
+.loader .wiper{position:absolute;bottom:-8px;left:50%;width:4px;height:150px;background:linear-gradient(180deg,rgba(25,195,255,.9),rgba(25,195,255,.3));transform-origin:bottom center;border-radius:3px;transform:rotate(-58deg);animation:wipe 1.3s ease-in-out infinite}
+.loader .wiper::after{content:'';position:absolute;top:6px;bottom:0;left:-1px;width:150px;background:linear-gradient(90deg,rgba(18,24,33,.0),rgba(18,24,33,.85));transform-origin:left center;border-radius:3px}
+@keyframes wipe{0%{transform:rotate(-58deg)}50%{transform:rotate(58deg)}100%{transform:rotate(-58deg)}}
+.loader .lbrand{font-family:var(--D);font-weight:800;font-size:1.3rem;letter-spacing:-.02em;color:var(--w);display:flex;align-items:center;gap:.5rem}
+.loader .lbrand .m{width:26px;height:26px;border-radius:6px;background:#0b0f16;border:1.5px solid var(--accent);box-shadow:0 0 16px rgba(25,195,255,.55);display:flex;align-items:center;justify-content:center}
+.loader .lbrand .m svg path{fill:url(#chromeGrad)}
+.loader .lsub{font-size:.72rem;color:var(--muted);letter-spacing:.18em;text-transform:uppercase}
+
+nav{display:flex;align-items:center;justify-content:space-between;padding:1.2rem 2.5rem;border-bottom:1px solid var(--line);position:sticky;top:0;background:rgba(20,22,25,.85);backdrop-filter:blur(14px);z-index:50}
+.brand{font-family:var(--D);font-weight:800;font-size:1.25rem;letter-spacing:-.02em;display:flex;align-items:center;gap:.6rem;cursor:pointer}
+.brand .mark{width:28px;height:28px;border-radius:7px;background:#0b0f16;border:1.5px solid var(--accent);display:flex;align-items:center;justify-content:center;flex-shrink:0;box-shadow:0 0 14px rgba(25,195,255,.45)}
+.brand .mark svg{width:17px;height:17px}
+.brand .mark svg path{fill:url(#chromeGrad)}
+.brand .sub{font-family:var(--B);font-weight:600;font-size:.62rem;color:var(--muted2);letter-spacing:.14em;text-transform:uppercase;margin-left:.1rem;align-self:center}
+.nav-right{display:flex;align-items:center;gap:1.8rem}
+.nav-right button.link{background:none;border:none;color:var(--muted2);font-weight:500;font-size:.9rem;cursor:pointer;font-family:var(--B);transition:color .15s}
+.nav-right button.link:hover{color:var(--w)}
+.cart-btn{display:flex;align-items:center;gap:.5rem;background:var(--w);color:#0b0f16;padding:.55rem 1.1rem;border-radius:20px/14px;font-weight:600;font-size:.88rem;border:2px solid rgba(255,255,255,.25);cursor:pointer;font-family:var(--B);transition:background .15s,box-shadow .2s;box-shadow:inset 0 2px 6px rgba(255,255,255,.4),0 3px 10px rgba(0,0,0,.3)}
+.cart-btn:hover{background:var(--accent);box-shadow:inset 0 2px 6px rgba(255,255,255,.5),0 0 16px rgba(25,195,255,.4)}
+.cart-btn .cbadge{background:#0b0f16;color:var(--accent);border-radius:20px;min-width:18px;height:18px;font-size:.72rem;display:none;align-items:center;justify-content:center;padding:0 5px}
+.nav-mobile{display:none;align-items:center;gap:.9rem}
+.hamburger{display:flex;flex-direction:column;gap:5px;width:26px;background:none;border:none;cursor:pointer;padding:0}
+.hamburger span{height:2px;background:var(--w);border-radius:2px;transition:.3s}
+.hamburger.on span:nth-child(1){transform:translateY(7px) rotate(45deg)}
+.hamburger.on span:nth-child(2){opacity:0}
+.hamburger.on span:nth-child(3){transform:translateY(-7px) rotate(-45deg)}
+
+.mveil{position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:150;opacity:0;pointer-events:none;transition:.3s}
+.mveil.open{opacity:1;pointer-events:all}
+.mmenu{position:fixed;top:0;right:0;bottom:0;width:80%;max-width:320px;background:var(--panel);border-left:1px solid var(--line2);z-index:151;transform:translateX(100%);transition:.35s;padding:1.5rem;display:flex;flex-direction:column;gap:.3rem}
+.mmenu.open{transform:translateX(0)}
+.mmenu .mh{display:flex;justify-content:space-between;align-items:center;margin-bottom:1rem}
+.mmenu button{background:none;border:none;color:var(--w);font-family:var(--D);font-weight:600;font-size:1.3rem;text-align:left;padding:.5rem 0;cursor:pointer;transition:color .15s}
+.mmenu button:hover{color:var(--accent)}
+.mmenu .close{color:var(--muted);font-size:1.5rem;font-family:var(--B)}
+
+.hero{max-width:1200px;margin:0 auto;padding:4.5rem 2.5rem 3.5rem;display:grid;grid-template-columns:1.05fr .95fr;gap:3.5rem;align-items:center}
+.hero-eyebrow{display:inline-flex;align-items:center;gap:.5rem;font-size:.82rem;color:var(--accent);font-weight:600;margin-bottom:1.4rem}
+.hero-eyebrow .pulse{width:7px;height:7px;border-radius:50%;background:var(--accent);box-shadow:0 0 0 0 rgba(25,195,255,.5);animation:pulse 2.2s infinite}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(25,195,255,.45)}70%{box-shadow:0 0 0 9px rgba(25,195,255,0)}100%{box-shadow:0 0 0 0 rgba(25,195,255,0)}}
+.hero h1{font-family:var(--D);font-weight:800;font-size:clamp(2.6rem,5.5vw,4.3rem);line-height:1.02;letter-spacing:-.03em;margin-bottom:1.3rem}
+.hero h1 .thin{font-weight:500;color:var(--muted2)}
+.hero p.lead{font-size:1.1rem;color:var(--muted2);max-width:31rem;margin-bottom:2rem}
+.hero-btns{display:flex;gap:.9rem;flex-wrap:wrap;margin-bottom:2.2rem}
+.btn-primary{background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;padding:.9rem 1.7rem;border-radius:8px;font-weight:700;font-size:.96rem;border:none;cursor:pointer;font-family:var(--B);transition:transform .12s,box-shadow .2s;box-shadow:0 6px 22px rgba(25,195,255,.3)}
+.btn-primary:hover{transform:translateY(-2px);box-shadow:0 10px 34px rgba(25,195,255,.45)}
+.btn-ghost{border:1px solid var(--line2);color:var(--w);padding:.9rem 1.5rem;border-radius:8px;font-weight:600;font-size:.96rem;background:none;cursor:pointer;font-family:var(--B);transition:border-color .15s,background .15s}
+.btn-ghost:hover{border-color:var(--w);background:var(--panel)}
+.hero-trust{display:flex;gap:2rem;flex-wrap:wrap}
+.trust-item b{font-family:var(--D);font-weight:700;font-size:1.3rem;display:block}
+.trust-item span{font-size:.82rem;color:var(--muted)}
+
+.hero-visual{position:relative}
+.screen{background:linear-gradient(160deg,#101317,#1a1e23);border:1px solid var(--line2);border-radius:18px;padding:1.4rem;box-shadow:0 30px 70px rgba(0,0,0,.5);position:relative;overflow:hidden}
+.screen::before{content:'';position:absolute;inset:0;background:radial-gradient(130% 90% at 80% 0%,rgba(25,195,255,.1),transparent 55%);pointer-events:none}
+.screen-top{display:flex;justify-content:space-between;margin-bottom:1.1rem;font-size:.78rem;color:var(--muted)}
+.screen-top .status{display:flex;align-items:center;gap:.4rem;color:var(--accent)}
+.screen-top .status .dot{width:6px;height:6px;border-radius:50%;background:var(--accent);animation:blink 1.6s infinite}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.3}}
+.tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:.7rem}
+.tile{aspect-ratio:1;background:var(--panel2);border-radius:12px;display:flex;align-items:center;justify-content:center;border:1px solid var(--line)}
+.tile svg{width:24px;height:24px;color:var(--muted2)}
+.tile.lit{background:var(--accent-dim);border-color:rgba(25,195,255,.3)}
+.tile.lit svg{color:var(--accent)}
+.screen-bar{margin-top:1.1rem;height:52px;background:var(--panel2);border-radius:12px;display:flex;align-items:center;padding:0 1rem;gap:.8rem;border:1px solid var(--line)}
+.screen-bar .play{width:30px;height:30px;border-radius:50%;background:var(--accent);flex-shrink:0;display:flex;align-items:center;justify-content:center}
+.screen-bar .play svg{width:13px;height:13px;color:#0b0f16}
+.screen-bar .track{flex:1}
+.screen-bar .track .l1{height:7px;width:55%;background:var(--muted2);border-radius:4px;opacity:.6;margin-bottom:5px}
+.screen-bar .track .l2{height:6px;width:35%;background:var(--muted);border-radius:4px;opacity:.4}
+.badge-float{position:absolute;bottom:-14px;right:-10px;background:var(--w);color:#0b0f16;font-weight:700;font-size:.82rem;padding:.6rem 1rem;border-radius:10px;box-shadow:0 10px 30px rgba(0,0,0,.4);display:flex;align-items:center;gap:.45rem}
+.badge-float .ic{color:var(--accent)}
+
+/* ===== NIGHT DRIVE ANIMATED HERO ===== */
+.drive{position:relative;aspect-ratio:4/3.3;border-radius:20px;overflow:hidden;border:1px solid var(--line2);box-shadow:0 30px 70px rgba(0,0,0,.55);background:linear-gradient(180deg,#0a0d12 0%,#0e141c 42%,#0b0f15 42%,#070a0e 100%)}
+.drive .sky{position:absolute;inset:0 0 58% 0;background:radial-gradient(120% 90% at 50% 120%,rgba(25,195,255,.14),transparent 60%),linear-gradient(180deg,#0a0e14,#121a24)}
+.drive .stars{position:absolute;inset:0 0 58% 0;background-image:radial-gradient(1.5px 1.5px at 20% 30%,rgba(255,255,255,.5),transparent),radial-gradient(1px 1px at 70% 20%,rgba(255,255,255,.4),transparent),radial-gradient(1.5px 1.5px at 85% 45%,rgba(255,255,255,.3),transparent),radial-gradient(1px 1px at 40% 15%,rgba(255,255,255,.35),transparent),radial-gradient(1px 1px at 55% 38%,rgba(255,255,255,.3),transparent)}
+/* perspective road */
+.drive .road{position:absolute;left:50%;bottom:0;width:200%;height:46%;transform:translateX(-50%);background:linear-gradient(180deg,#14181e,#1b2128);clip-path:polygon(42% 0,58% 0,100% 100%,0 100%)}
+.drive .road::before,.drive .road::after{content:'';position:absolute;top:0;bottom:0;width:2px;background:linear-gradient(180deg,rgba(25,195,255,.0),rgba(25,195,255,.55));}
+.drive .road::before{left:42%;transform:skewX(-14deg);transform-origin:top}
+.drive .road::after{right:42%;transform:skewX(14deg);transform-origin:top}
+/* center dashes rushing toward viewer */
+.drive .lane{position:absolute;left:50%;bottom:0;height:46%;width:6px;transform:translateX(-50%);overflow:hidden}
+.drive .dash{position:absolute;left:50%;width:5px;height:9%;background:rgba(255,255,255,.65);transform:translateX(-50%);border-radius:2px;animation:rush 1.1s linear infinite}
+.drive .dash:nth-child(1){top:-20%}
+.drive .dash:nth-child(2){top:10%}
+.drive .dash:nth-child(3){top:40%}
+.drive .dash:nth-child(4){top:70%}
+@keyframes rush{from{top:-20%;opacity:0;transform:translateX(-50%) scaleY(.5)}15%{opacity:1}to{top:110%;opacity:1;transform:translateX(-50%) scaleY(2.4)}}
+/* side light streaks whooshing past */
+.drive .streak{position:absolute;height:2px;border-radius:2px;opacity:0;animation:whoosh 2.6s linear infinite}
+.drive .streak.l{left:16%;background:linear-gradient(90deg,transparent,rgba(120,180,255,.7))}
+.drive .streak.r{right:16%;background:linear-gradient(270deg,transparent,rgba(170,100,255,.7))}
+.drive .streak.s1{top:30%;width:60px;animation-delay:0s}
+.drive .streak.s2{top:40%;width:80px;animation-delay:1.3s}
+.drive .streak.s3{top:34%;width:70px;animation-delay:.7s}
+@keyframes whoosh{0%{opacity:0;transform:translateY(0) scaleX(.4)}10%{opacity:.9}100%{opacity:0;transform:translateY(120px) scaleX(1.8)}}
+/* floating CarPlay screen on the dash */
+.drive .dash-screen{position:absolute;left:50%;bottom:7%;transform:translateX(-50%);width:62%;background:rgba(8,11,15,.92);border:1px solid var(--line2);border-radius:12px;padding:.7rem;backdrop-filter:blur(4px);box-shadow:0 14px 40px rgba(0,0,0,.5)}
+.drive .ds-top{display:flex;justify-content:space-between;font-size:.6rem;color:var(--muted);margin-bottom:.55rem}
+.drive .ds-top .st{color:var(--accent);display:flex;align-items:center;gap:.25rem}
+.drive .ds-top .st .d{width:5px;height:5px;border-radius:50%;background:var(--accent);animation:blink 1.6s infinite}
+.drive .ds-tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:.4rem}
+.drive .dt{aspect-ratio:1;background:var(--panel2);border-radius:7px;display:flex;align-items:center;justify-content:center;border:1px solid var(--line);animation:litcycle 4.8s infinite}
+.drive .dt svg{width:15px;height:15px;color:var(--muted2)}
+.drive .dt:nth-child(1){animation-delay:0s}
+.drive .dt:nth-child(2){animation-delay:1.2s}
+.drive .dt:nth-child(3){animation-delay:2.4s}
+.drive .dt:nth-child(4){animation-delay:3.6s}
+@keyframes litcycle{0%,74%,100%{background:var(--panel2);border-color:var(--line);box-shadow:none}12%,62%{background:var(--accent-dim);border-color:rgba(25,195,255,.45);box-shadow:0 0 10px rgba(25,195,255,.25)}}
+/* speed readout */
+.drive .speedo{position:absolute;left:8%;bottom:8%;font-family:var(--D);color:var(--accent);line-height:1}
+.drive .speedo b{font-size:1.9rem;font-weight:800;letter-spacing:-.03em}
+.drive .speedo span{font-size:.62rem;color:var(--muted);display:block;letter-spacing:.12em}
+/* ambient underglow sweep on the dash edges */
+.drive .underglow{position:absolute;left:0;right:0;bottom:0;height:3px;background:linear-gradient(90deg,transparent,var(--accent),#78b4ff,var(--accent),transparent);background-size:200% 100%;animation:sweep 3s linear infinite;opacity:.8}
+@keyframes sweep{from{background-position:200% 0}to{background-position:-200% 0}}
+@media(prefers-reduced-motion:reduce){.drive .dash,.drive .streak,.drive .dt,.drive .underglow,.drive .ds-top .st .d{animation:none}.drive .dt:nth-child(1){background:var(--accent-dim);border-color:rgba(25,195,255,.4)}}
+
+.strip{border-top:1px solid var(--line);border-bottom:1px solid var(--line);background:var(--panel)}
+.strip-inner{max-width:1200px;margin:0 auto;padding:1.1rem 2.5rem;display:flex;gap:2.5rem;flex-wrap:wrap;justify-content:center;font-size:.86rem;color:var(--muted2)}
+.strip-inner .s{display:flex;align-items:center;gap:.5rem}
+.strip-inner .s svg{width:16px;height:16px;color:var(--accent)}
+
+.section{max-width:1200px;margin:0 auto;padding:4.5rem 2.5rem}
+.section-head{max-width:38rem;margin-bottom:2.5rem}
+.section-head h2{font-family:var(--D);font-weight:700;font-size:clamp(1.9rem,3.5vw,2.6rem);letter-spacing:-.02em;line-height:1.1;margin-bottom:.8rem}
+.section-head p{color:var(--muted2);font-size:1.05rem}
+
+.filters{display:flex;gap:.5rem;flex-wrap:wrap;margin-bottom:2rem}
+.fb{background:none;border:1px solid var(--line2);color:var(--muted2);padding:.5rem 1rem;border-radius:20px;font-size:.84rem;font-weight:500;cursor:pointer;font-family:var(--B);transition:.15s}
+.fb:hover{color:var(--w);border-color:var(--w)}
+.fb.on{background:var(--accent);color:#0b0f16;border-color:var(--accent);font-weight:600}
+
+.products{display:grid;grid-template-columns:repeat(4,1fr);gap:1.2rem}
+.pcard{background:linear-gradient(180deg,var(--panel),#191d23);border:1px solid var(--line);border-radius:14px;overflow:hidden;cursor:pointer;display:flex;flex-direction:column;position:relative;
+  opacity:0;transform:translateY(26px);transition:opacity .5s ease,transform .5s ease,border-color .2s,box-shadow .3s}
+.pcard.pass{opacity:1;transform:translateY(0)}
+/* exit-sign tab on each card */
+.pcard::before{content:'EXIT';position:absolute;top:0;right:1rem;z-index:3;font-family:var(--D);font-weight:700;font-size:.6rem;letter-spacing:.14em;color:#0b0f16;background:var(--accent);padding:3px 7px 4px;border-radius:0 0 5px 5px;opacity:.9}
+.pcard:hover{border-color:rgba(25,195,255,.45);box-shadow:0 0 0 1px rgba(25,195,255,.25),0 18px 40px rgba(0,0,0,.4)}
+.pcard .pimg{aspect-ratio:1;background:linear-gradient(150deg,var(--panel2),#15181c);display:flex;align-items:center;justify-content:center;position:relative}
+.pcard .pimg svg{width:52px;height:52px;color:var(--muted);opacity:.7}
+.pcard .ptag{position:absolute;top:.7rem;left:.7rem;background:var(--accent);color:#0b0f16;font-size:.68rem;font-weight:700;padding:3px 8px;border-radius:5px}
+.pcard .pbody{padding:1.1rem 1.2rem 1rem;flex:1;display:flex;flex-direction:column}
+.pcard .pcat{font-size:.72rem;color:var(--muted);margin-bottom:.3rem}
+.pcard h4{font-family:var(--D);font-weight:600;font-size:1rem;margin-bottom:.5rem;line-height:1.25}
+.pcard .pprice{font-weight:600;margin-top:auto}
+.pcard .pprice .was{color:var(--muted);font-weight:400;font-size:.85rem;text-decoration:line-through;margin-left:.4rem}
+.pcard .atc{border:none;border-top:1px solid var(--line);background:none;color:var(--muted2);padding:.7rem;font-size:.82rem;font-weight:600;cursor:pointer;font-family:var(--B);transition:.15s;display:flex;align-items:center;justify-content:center;gap:.45rem}
+.pcard .atc .sig{width:0;height:0;border-top:5px solid transparent;border-bottom:5px solid transparent;border-left:7px solid currentColor;opacity:.4;transition:opacity .15s}
+.pcard .atc:hover{background:var(--accent);color:#0b0f16}
+.pcard .atc:hover .sig{opacity:1}
+.pcard .atc.done{background:var(--accent);color:#0b0f16}
+.pcard .atc.done .sig{animation:blinker .4s steps(1) 3}
+@keyframes blinker{50%{opacity:.15}}
+
+.how{display:grid;grid-template-columns:repeat(3,1fr);gap:1.4rem}
+.step{position:relative;padding-left:3.2rem}
+.step .n{position:absolute;left:0;top:0;width:38px;height:38px;border-radius:10px;border:1px solid var(--line2);display:flex;align-items:center;justify-content:center;font-family:var(--D);font-weight:700;color:var(--accent)}
+.step h3{font-family:var(--D);font-weight:600;font-size:1.1rem;margin-bottom:.4rem}
+.step p{color:var(--muted2);font-size:.95rem}
+
+.cta-band{max-width:1200px;margin:1.5rem auto 4.5rem;padding:3rem 2.5rem;background:linear-gradient(135deg,#1f2226,#191c20);border:1px solid var(--line2);border-radius:18px;text-align:center;position:relative;overflow:hidden}
+.cta-band::after{content:'';position:absolute;inset:0;background:radial-gradient(60% 120% at 50% 0%,rgba(25,195,255,.12),transparent 60%);pointer-events:none}
+.cta-band h2{font-family:var(--D);font-weight:700;font-size:clamp(1.8rem,3.5vw,2.5rem);letter-spacing:-.02em;margin-bottom:.8rem;position:relative}
+.cta-band p{color:var(--muted2);max-width:32rem;margin:0 auto 1.8rem;position:relative}
+
+footer{border-top:1px solid var(--line);padding:3rem 2.5rem 2rem}
+.foot-inner{max-width:1200px;margin:0 auto;display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:2rem}
+.foot-brand .brand{margin-bottom:.9rem}
+.foot-brand p{color:var(--muted);font-size:.9rem;max-width:18rem}
+.foot-col h5{font-family:var(--D);font-weight:600;font-size:.9rem;margin-bottom:1rem}
+.foot-col button{display:block;background:none;border:none;color:var(--muted);font-size:.9rem;margin-bottom:.6rem;cursor:pointer;font-family:var(--B);text-align:left;padding:0;transition:color .15s}
+.foot-col button:hover{color:var(--accent)}
+.foot-bottom{max-width:1200px;margin:2.5rem auto 0;padding-top:1.5rem;border-top:1px solid var(--line);display:flex;justify-content:space-between;flex-wrap:wrap;gap:1rem;font-size:.82rem;color:var(--muted)}
+
+/* CART DRAWER */
+.veil{position:fixed;inset:0;background:rgba(0,0,0,.65);z-index:200;opacity:0;pointer-events:none;transition:.3s}
+.veil.open{opacity:1;pointer-events:all}
+.drawer{position:fixed;top:0;right:0;bottom:0;width:400px;max-width:100%;background:var(--panel);border-left:1px solid var(--line2);z-index:201;transform:translateX(100%);transition:.35s;display:flex;flex-direction:column}
+.drawer.open{transform:translateX(0)}
+.dh{padding:1.3rem 1.6rem;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center}
+.dh h3{font-family:var(--D);font-weight:700;font-size:1.3rem}
+.dcls{background:none;border:none;color:var(--muted);font-size:1.3rem;cursor:pointer;font-family:var(--B)}
+.dbody{flex:1;overflow-y:auto;padding:1.3rem 1.6rem}
+.dempty{color:var(--muted);text-align:center;padding:3rem 0;font-size:.9rem}
+.dline{display:grid;grid-template-columns:52px 1fr auto;gap:.9rem;align-items:center;padding:.9rem 0;border-bottom:1px solid var(--line)}
+.dline .di{width:52px;height:52px;border-radius:8px;background:var(--panel2);display:flex;align-items:center;justify-content:center}
+.dline .di svg{width:24px;height:24px;color:var(--muted)}
+.dline .dn{font-size:.88rem;font-weight:500;line-height:1.3}
+.dline .dp{font-size:.82rem;color:var(--accent);margin-top:2px}
+.dline .drm{background:none;border:none;color:var(--muted);cursor:pointer;font-size:1.1rem;font-family:var(--B)}
+.dline .drm:hover{color:#ff6b6b}
+.dfoot{padding:1.3rem 1.6rem;border-top:1px solid var(--line)}
+.drow{display:flex;justify-content:space-between;margin-bottom:1rem;font-weight:600}
+.drow .dt{color:var(--accent)}
+.chk{width:100%;padding:.9rem;background:var(--accent);color:#0b0f16;border:none;border-radius:8px;font-weight:700;font-size:.95rem;cursor:pointer;font-family:var(--B)}
+
+/* MODAL */
+.modal-veil{position:fixed;inset:0;background:rgba(0,0,0,.75);z-index:210;opacity:0;pointer-events:none;transition:.3s;display:flex;align-items:center;justify-content:center;padding:1.5rem}
+.modal-veil.open{opacity:1;pointer-events:all}
+.modal{background:var(--panel);border:1px solid var(--line2);border-radius:14px;max-width:540px;width:100%;max-height:82vh;display:flex;flex-direction:column}
+.modal-h{padding:1.3rem 1.6rem;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center}
+.modal-h h3{font-family:var(--D);font-weight:700;font-size:1.25rem}
+.modal-b{padding:1.6rem;overflow-y:auto;color:var(--muted2);font-size:.92rem;line-height:1.75}
+.modal-b h4{color:var(--w);font-family:var(--D);font-size:.95rem;margin:1.1rem 0 .4rem}
+.modal-b h4:first-child{margin-top:0}
+
+/* PDP */
+.pdp{position:fixed;inset:0;z-index:205;background:var(--bg);overflow-y:auto;transform:translateX(100%);transition:.35s;visibility:hidden}
+.pdp.open{transform:translateX(0);visibility:visible}
+.pdp-top{position:sticky;top:0;display:flex;justify-content:space-between;align-items:center;padding:1rem 2.5rem;border-bottom:1px solid var(--line);background:rgba(20,22,25,.9);backdrop-filter:blur(14px);z-index:2}
+.pdp-back{background:none;border:none;color:var(--muted2);font-weight:600;font-size:.9rem;cursor:pointer;font-family:var(--B);display:flex;align-items:center;gap:.5rem}
+.pdp-back:hover{color:var(--accent)}
+.pdp-grid{max-width:1000px;margin:0 auto;padding:2.5rem;display:grid;grid-template-columns:1fr 1fr;gap:3rem}
+.pdp-img{aspect-ratio:1;background:linear-gradient(150deg,var(--panel2),#15181c);border-radius:16px;display:flex;align-items:center;justify-content:center;border:1px solid var(--line)}
+.pdp-img svg{width:110px;height:110px;color:var(--muted);opacity:.6}
+.pdp-cat{font-size:.8rem;color:var(--accent);font-weight:600;margin-bottom:.7rem}
+.pdp-title{font-family:var(--D);font-weight:700;font-size:2rem;letter-spacing:-.02em;line-height:1.1;margin-bottom:1rem}
+.pdp-price{font-size:1.5rem;font-weight:700;margin-bottom:1.5rem}
+.pdp-price .was{color:var(--muted);font-weight:400;font-size:1rem;text-decoration:line-through;margin-left:.5rem}
+.pdp-desc{color:var(--muted2);margin-bottom:1.8rem;border-top:1px solid var(--line);padding-top:1.5rem}
+.pdp-add{width:100%;padding:1rem;background:var(--accent);color:#0b0f16;border:none;border-radius:9px;font-weight:700;font-size:1rem;cursor:pointer;font-family:var(--B);margin-bottom:1.3rem}
+.pdp-add.done{background:var(--w)}
+.pdp-meta div{display:flex;align-items:center;gap:.6rem;font-size:.88rem;color:var(--muted2);margin-bottom:.5rem}
+.pdp-meta svg{width:16px;height:16px;color:var(--accent);flex-shrink:0}
+
+.toast{position:fixed;bottom:1.5rem;left:50%;transform:translateX(-50%) translateY(80px);background:var(--accent);color:#0b0f16;padding:.7rem 1.5rem;border-radius:9px;font-weight:600;font-size:.9rem;z-index:400;transition:.3s;box-shadow:0 10px 30px rgba(0,0,0,.4)}
+.toast.show{transform:translateX(-50%) translateY(0)}
+
+/* CHAT */
+.chat-fab{position:fixed;bottom:1.5rem;right:1.5rem;z-index:300;width:56px;height:56px;border-radius:50%;background:linear-gradient(135deg,var(--accent),var(--accent2));border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;box-shadow:0 8px 24px rgba(25,195,255,.45),0 0 0 0 rgba(25,195,255,.5);transition:transform .2s;animation:fabpulse 2.6s infinite}
+@keyframes fabpulse{0%{box-shadow:0 8px 24px rgba(25,195,255,.45),0 0 0 0 rgba(25,195,255,.45)}70%{box-shadow:0 8px 24px rgba(25,195,255,.45),0 0 0 14px rgba(25,195,255,0)}100%{box-shadow:0 8px 24px rgba(25,195,255,.45),0 0 0 0 rgba(25,195,255,0)}}
+.chat-fab:hover{transform:scale(1.07)}
+.chat-fab svg{width:24px;height:24px;color:#0b0f16}
+.chat-fab .close-ic{display:none}
+.chat-fab.open .chat-ic{display:none}
+.chat-fab.open .close-ic{display:block}
+.chat-panel{position:fixed;bottom:5.3rem;right:1.5rem;z-index:300;width:340px;max-width:calc(100vw - 2rem);height:440px;background:var(--panel);border:1px solid var(--line2);border-radius:14px;display:flex;flex-direction:column;overflow:hidden;opacity:0;pointer-events:none;transform:translateY(12px);transition:.25s;box-shadow:0 20px 50px rgba(0,0,0,.5)}
+.chat-panel.open{opacity:1;pointer-events:all;transform:translateY(0)}
+.chat-head{padding:1rem 1.2rem;border-bottom:1px solid var(--line);background:var(--panel2);display:flex;align-items:center;gap:.6rem}
+.chat-head .dot{width:8px;height:8px;border-radius:50%;background:var(--accent)}
+.chat-head b{font-family:var(--D);font-size:1rem}
+.chat-head span{font-size:.72rem;color:var(--muted);margin-left:auto}
+.chat-body{flex:1;overflow-y:auto;padding:1.1rem;display:flex;flex-direction:column;gap:.7rem}
+.msg{max-width:85%;padding:.6rem .85rem;border-radius:11px;font-size:.88rem;line-height:1.5}
+.msg.bot{background:var(--panel2);align-self:flex-start;border-bottom-left-radius:3px}
+.msg.user{background:var(--accent);color:#0b0f16;align-self:flex-end;border-bottom-right-radius:3px}
+.chat-quick{padding:.8rem 1.1rem;border-top:1px solid var(--line);display:flex;flex-wrap:wrap;gap:.4rem}
+.qbtn{background:none;border:1px solid var(--line2);color:var(--muted2);padding:.4rem .7rem;font-size:.76rem;border-radius:14px;cursor:pointer;font-family:var(--B);transition:.15s}
+.qbtn:hover{background:var(--accent);color:#0b0f16;border-color:var(--accent)}
+.chat-foot{padding:.65rem;border-top:1px solid var(--line);font-size:.76rem;color:var(--muted);text-align:center}
+.chat-foot a{color:var(--accent)}
+
+@media(max-width:900px){
+  .hero{grid-template-columns:1fr;padding-top:3rem}.hero-visual{order:-1;max-width:420px}
+  .products{grid-template-columns:1fr 1fr}.how{grid-template-columns:1fr}
+  .foot-inner{grid-template-columns:1fr 1fr}.foot-brand{grid-column:1/3}
+  .pdp-grid{grid-template-columns:1fr;gap:1.8rem}
+}
+@media(max-width:560px){
+  nav{padding:1rem 1.3rem}.nav-right{display:none}.nav-mobile{display:flex}
+  .hero,.section{padding-left:1.3rem;padding-right:1.3rem}
+  .products{grid-template-columns:1fr 1fr}
+  .foot-inner{grid-template-columns:1fr}.foot-brand{grid-column:1}
+  .hero-trust{gap:1.3rem}.pdp-top,.pdp-grid{padding-left:1.3rem;padding-right:1.3rem}
+}
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+  <linearGradient id="chromeGrad" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#f4f8fc"/><stop offset="0.3" stop-color="#c3ccd6"/>
+    <stop offset="0.5" stop-color="#7a8795"/><stop offset="0.54" stop-color="#9fb0c0"/>
+    <stop offset="0.76" stop-color="#e8eef4"/><stop offset="1" stop-color="#aeb9c4"/>
+  </linearGradient>
+</defs></svg>
+
+<div class="loader" id="loader" aria-hidden="true">
+  <div class="wind"><div class="wiper"></div></div>
+  <div class="lbrand"><span class="m"><svg viewBox="0 0 24 24" width="16" height="16"><path d="M13 2L4.5 13.5H11l-1 8.5 8.5-11.5H12z" fill="#0b0f16"/></svg></span> Surge <span style="color:var(--muted2);font-weight:600">Auto Parts</span></div>
+  <div class="lsub">Powering up…</div>
+</div>
+<div class="headlight" id="headlight" aria-hidden="true"></div>
+
+<div class="highway" aria-hidden="true">
+  <div class="asphalt"></div>
+  <div class="edge l"></div>
+  <div class="edge r"></div>
+  <div class="horizon"></div>
+  <div class="center"><div class="seg"></div></div>
+</div>
+<div class="hw-streak l a"></div><div class="hw-streak r b"></div><div class="hw-streak l c"></div>
+<div class="hud" id="hud"><b id="hud-mph">0</b><span>MPH</span></div>
+
+<nav>
+  <div class="brand" onclick="scrollTo(0,0)">
+    <span class="mark"><svg viewBox="0 0 24 24" fill="none" stroke="#0b0f16" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"><path d="M13 2L4.5 13.5H11l-1 8.5 8.5-11.5H12z" fill="#0b0f16" stroke="none"/></svg></span>
+    Surge<span class="sub">Auto Parts</span>
+  </div>
+  <div class="nav-right">
+    <button class="link" onclick="document.getElementById('shop').scrollIntoView({behavior:'smooth'})">Shop</button>
+    <button class="link" onclick="document.getElementById('how').scrollIntoView({behavior:'smooth'})">How it works</button>
+    <button class="link" onclick="openModal('contact')">Contact</button>
+    <button class="cart-btn" onclick="openCart()"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.7 13.4a2 2 0 002 1.6h9.7a2 2 0 002-1.6L23 6H6"/></svg> Cart <span class="cbadge" id="badge">0</span></button>
+  </div>
+  <div class="nav-mobile">
+    <button class="cart-btn" onclick="openCart()"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.7 13.4a2 2 0 002 1.6h9.7a2 2 0 002-1.6L23 6H6"/></svg><span class="cbadge" id="badge-m">0</span></button>
+    <button class="hamburger" id="ham" onclick="toggleMenu()"><span></span><span></span><span></span></button>
+  </div>
+</nav>
+
+<div class="mveil" id="mveil" onclick="closeMenu()"></div>
+<div class="mmenu" id="mmenu">
+  <div class="mh"><div class="brand" style="font-size:1.1rem"><span class="mark" style="width:24px;height:24px"><svg viewBox="0 0 24 24" width="15" height="15"><path d="M13 2L4.5 13.5H11l-1 8.5 8.5-11.5H12z" fill="#0b0f16"/></svg></span>Surge</div><button class="close" onclick="closeMenu()">✕</button></div>
+  <button onclick="mNav('all')">Shop all</button>
+  <button onclick="mNav('Display')">Smart display</button>
+  <button onclick="mNav('Mounts')">Mounts</button>
+  <button onclick="mNav('Power')">Charging</button>
+  <button onclick="mNav('Lighting')">Lighting</button>
+  <button onclick="mNav('Clean')">Clean &amp; detail</button>
+  <button onclick="closeMenu();openModal('contact')">Contact</button>
+</div>
+
+<header class="hero">
+  <div>
+    <div class="hero-eyebrow"><span class="pulse"></span> Power up your ride</div>
+    <h1>Give your car <span class="thin">a surge.</span></h1>
+    <p class="lead">Wireless CarPlay, magnetic mounts, fast chargers, ambient lighting, and detailing gear — the upgrades that make every drive better, no mechanic required.</p>
+    <div class="hero-btns">
+      <button class="btn-primary" onclick="document.getElementById('shop').scrollIntoView({behavior:'smooth'})">Shop the collection</button>
+      <button class="btn-ghost" onclick="document.getElementById('how').scrollIntoView({behavior:'smooth'})">How it works</button>
+    </div>
+    <div class="hero-trust">
+      <div class="trust-item"><b>Seconds</b><span>To install</span></div>
+      <div class="trust-item"><b>Fits most cars</b><span>Universal design</span></div>
+      <div class="trust-item"><b>Free ship $50+</b><span>US orders</span></div>
+    </div>
+  </div>
+  <div class="hero-visual">
+    <div class="drive">
+      <div class="sky"></div>
+      <div class="stars"></div>
+      <div class="road"></div>
+      <div class="lane"><span class="dash"></span><span class="dash"></span><span class="dash"></span><span class="dash"></span></div>
+      <div class="streak l s1"></div><div class="streak l s2"></div>
+      <div class="streak r s3"></div><div class="streak r s1" style="top:44%"></div>
+      <div class="speedo"><b>72</b><span>MPH</span></div>
+      <div class="dash-screen">
+        <div class="ds-top"><span>9:41</span><span class="st"><span class="d"></span> CarPlay</span></div>
+        <div class="ds-tiles">
+          <div class="dt"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg></div>
+          <div class="dt"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 12-9 12s-9-5-9-12a9 9 0 0118 0z"/><circle cx="12" cy="10" r="3"/></svg></div>
+          <div class="dt"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 2L11 13"/><path d="M22 2l-7 20-4-9-9-4 20-7z"/></svg></div>
+          <div class="dt"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M2 8h20"/></svg></div>
+        </div>
+      </div>
+      <div class="underglow"></div>
+    </div>
+    <div class="badge-float"><span class="ic"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg></span> No installation</div>
+  </div>
+</header>
+
+<div class="strip"><div class="strip-inner">
+  <span class="s"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg> Plug-and-play</span>
+  <span class="s"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg> Quality-tested</span>
+  <span class="s"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="1" y="3" width="15" height="13"/><path d="M16 8h4l3 3v5h-7z"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg> Free US shipping $50+</span>
+  <span class="s"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12a9 9 0 11-6.2-8.5"/><polyline points="21 3 21 9 15 9"/></svg> 30-day returns</span>
+</div></div>
+
+<section class="section" id="shop">
+  <div class="section-head">
+    <h2>Shop the collection</h2>
+    <p>Every piece drops in and works — no tools, no wiring, no trip to the shop. Placeholder catalog; swap in your real products and photos.</p>
+  </div>
+  <div class="filters" id="filters"></div>
+  <div class="products" id="grid"></div>
+</section>
+
+<section class="section" id="how" style="padding-top:1rem">
+  <div class="section-head">
+    <h2>No tools. No installer. No stress.</h2>
+    <p>This is the whole process. If it takes longer than your coffee, we built it wrong.</p>
+  </div>
+  <div class="how">
+    <div class="step"><div class="n">1</div><h3>Pick your upgrade</h3><p>Browse by category and grab what your car's been missing. Clear fitment info on every product.</p></div>
+    <div class="step"><div class="n">2</div><h3>Plug it in</h3><p>It ships ready to go. Most products install in under a minute — no wiring, no tools.</p></div>
+    <div class="step"><div class="n">3</div><h3>Drive better</h3><p>That's it. Enjoy the upgrade and come back for the next one. Backed by 30-day returns.</p></div>
+  </div>
+</section>
+
+<section class="cta-band">
+  <h2>Build the cockpit you actually want</h2>
+  <p>Start with one upgrade or kit out the whole cabin. Free shipping on orders over $50.</p>
+  <button class="btn-primary" onclick="document.getElementById('shop').scrollIntoView({behavior:'smooth'})">Shop all upgrades</button>
+</section>
+
+<footer>
+  <div class="foot-inner">
+    <div class="foot-brand">
+      <div class="brand"><span class="mark"><svg viewBox="0 0 24 24"><path d="M13 2L4.5 13.5H11l-1 8.5 8.5-11.5H12z" fill="#0b0f16"/></svg></span>Surge <span class="sub">Auto Parts</span></div>
+      <p>Car tech and interior upgrades that take seconds to install. Drive smarter.</p>
+    </div>
+    <div class="foot-col"><h5>Shop</h5>
+      <button onclick="filterCat('Display')">CarPlay Adapters</button>
+      <button onclick="filterCat('Mounts')">Mounts</button>
+      <button onclick="filterCat('Power')">Charging</button>
+      <button onclick="filterCat('Lighting')">Lighting</button>
+      <button onclick="filterCat('Clean')">Clean &amp; Detail</button>
+    </div>
+    <div class="foot-col"><h5>Support</h5>
+      <button onclick="openModal('shipping')">Shipping</button>
+      <button onclick="openModal('returns')">Returns</button>
+      <button onclick="openModal('faq')">FAQ</button>
+      <button onclick="openModal('contact')">Contact</button>
+    </div>
+    <div class="foot-col"><h5>Legal</h5>
+      <button onclick="openModal('terms')">Terms</button>
+      <button onclick="openModal('privacy')">Privacy</button>
+    </div>
+  </div>
+  <div class="foot-bottom">
+    <span>© 2026 Surge Auto Parts. All rights reserved.</span>
+    <span>Not affiliated with Apple or Google. CarPlay and Android Auto are trademarks of their owners.</span>
+  </div>
+</footer>
+
+<div class="veil" id="veil" onclick="closeCart()"></div>
+<div class="drawer" id="drawer">
+  <div class="dh"><h3>Cart</h3><button class="dcls" onclick="closeCart()">✕</button></div>
+  <div class="dbody" id="dbody"><div class="dempty">Your cart is empty.</div></div>
+  <div class="dfoot"><div class="drow"><span>Subtotal</span><span class="dt" id="dtotal">$0.00</span></div><button class="chk" onclick="checkout()">Checkout</button></div>
+</div>
+
+<div class="modal-veil" id="modal-veil" onclick="if(event.target===this)closeModal()">
+  <div class="modal"><div class="modal-h"><h3 id="modal-title"></h3><button class="dcls" onclick="closeModal()">✕</button></div><div class="modal-b" id="modal-body"></div></div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<div class="pdp" id="pdp">
+  <div class="pdp-top">
+    <button class="pdp-back" onclick="closePDP()"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg> Back to shop</button>
+    <button class="cart-btn" onclick="openCart()"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.7 13.4a2 2 0 002 1.6h9.7a2 2 0 002-1.6L23 6H6"/></svg> Cart</button>
+  </div>
+  <div class="pdp-grid"><div class="pdp-img" id="pdp-img"></div><div id="pdp-info"></div></div>
+</div>
+
+<button class="chat-fab" id="chat-fab" onclick="toggleChat()" aria-label="Support chat">
+  <svg class="chat-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 11.5a8.38 8.38 0 01-.9 3.8 8.5 8.5 0 01-7.6 4.7 8.38 8.38 0 01-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 01-.9-3.8 8.5 8.5 0 014.7-7.6 8.38 8.38 0 013.8-.9h.5a8.48 8.48 0 018 8v.5z"/></svg>
+  <svg class="close-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+</button>
+<div class="chat-panel" id="chat-panel">
+  <div class="chat-head"><span class="dot"></span><b>Surge Auto Parts Support</b><span>Replies fast</span></div>
+  <div class="chat-body" id="chat-body"></div>
+  <div class="chat-quick" id="chat-quick"></div>
+  <div class="chat-foot">Need a human? <a href="mailto:support@surgeautoparts.com">support@surgeautoparts.com</a></div>
+</div>
+
+<script>
+var CONTACT_EMAIL='support@surgeautoparts.com';
+
+/* ICONS per category (inline svg strings) */
+var IC={
+  display:"<svg viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='1.5'><rect x='2' y='4' width='20' height='16' rx='2'/><path d='M2 8h20'/><circle cx='6' cy='6' r='.6' fill='currentColor'/></svg>",
+  mount:"<svg viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='1.5'><rect x='5' y='2' width='14' height='20' rx='2'/><line x1='9' y1='18' x2='15' y2='18'/></svg>",
+  charger:"<svg viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='1.5'><path d='M7 2h10v6H7z'/><path d='M9 8v12M15 8v12M9 14h6'/></svg>",
+  wcharge:"<svg viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='1.5'><rect x='7' y='2' width='10' height='20' rx='2'/><path d='M11 6h2'/><circle cx='12' cy='16' r='2'/></svg>",
+  led:"<svg viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='1.5'><path d='M4 14a8 8 0 0116 0'/><line x1='12' y1='6' x2='12' y2='2'/><path d='M4 14h16v3H4z'/></svg>",
+  organizer:"<svg viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='1.5'><path d='M3 3h18v4H3z'/><path d='M5 7v13a1 1 0 001 1h12a1 1 0 001-1V7'/></svg>",
+  gel:"<svg viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='1.5'><circle cx='12' cy='12' r='9'/><path d='M8 12a4 4 0 008 0'/></svg>",
+  vacuum:"<svg viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='1.5'><path d='M9 3v5l-5 8a2 2 0 002 3h12a2 2 0 002-3l-5-8V3'/></svg>"
+};
+
+/* PRODUCTS — placeholder catalog (swap prices/names/photos with real) */
+var PRODUCTS=[
+  {id:'d1',name:'Wireless CarPlay Adapter',cat:'Display',catLabel:'Smart display',price:89.99,was:0,tag:'Premium',icon:IC.display,desc:"Turn your factory radio into a full wireless Apple CarPlay screen — no wires, no subscription, no mechanic. Plug into the USB port, pair once, and you're wireless for good. Maps, music, calls and messages on the screen you already have."},
+  {id:'d2',name:'Magnetic Phone Mount',cat:'Mounts',catLabel:'Mounts',price:22.99,was:0,tag:'Top seller',icon:IC.mount,desc:"A strong magnetic mount that locks your phone in place and never blocks your view. Vent or dash install in seconds, 360° rotation, works with any phone or case thin enough to carry a metal plate."},
+  {id:'d3',name:'Mirror Mount Phone Holder',cat:'Mounts',catLabel:'Mounts',price:18.99,was:0,tag:'',icon:IC.mount,desc:"Clips to your rearview mirror to keep navigation at eye level and your dash clear. Adjustable arm, rock-solid grip, fits phones of every size."},
+  {id:'d4',name:'4-Port USB-C Fast Charger',cat:'Power',catLabel:'Charging',price:19.99,was:0,tag:'Everyday',icon:IC.charger,desc:"Charge the whole car at once. Four ports with fast USB-C PD output top off phones, tablets and devices in record time — no more fighting over the one good plug."},
+  {id:'d5',name:'Wireless Charging Mount',cat:'Power',catLabel:'Charging',price:39.99,was:49.99,tag:'Sale',icon:IC.wcharge,desc:"Mount and charge in one move. Drop your phone on the pad, it grips and fast-charges wirelessly while you drive. Auto-clamp arms, vent or dash mount."},
+  {id:'d6',name:'LED Ambient Light Kit',cat:'Lighting',catLabel:'Lighting',price:34.99,was:0,tag:'Trending',icon:IC.led,desc:"Set the mood in any cabin. App- and remote-controlled LED strips tuck under the dash and footwells for a clean ambient glow in millions of colors, with music-sync and brightness control."},
+  {id:'d7',name:'Interior Cleaning Gel',cat:'Clean',catLabel:'Clean & detail',price:12.99,was:0,tag:'Repeat buy',icon:IC.gel,desc:"Lifts dust and crumbs out of every vent, button and crevice your vacuum can't reach. Reusable, non-sticky, and oddly satisfying — the easiest way to make an interior look detailed."},
+  {id:'d8',name:'Portable Car Vacuum',cat:'Clean',catLabel:'Clean & detail',price:44.99,was:0,tag:'Must-have',icon:IC.vacuum,desc:"Cordless, powerful, and sized for the cabin. Strong suction and a set of nozzles clear seats, mats and tight spaces in minutes. Rechargeable — keep it in the trunk for quick cleanups."},
+  {id:'d9',name:'Seat-Back Organizer',cat:'Clean',catLabel:'Organization',price:27.99,was:0,tag:'',icon:IC.organizer,desc:"Tidy the whole back seat. Pockets for tablets, bottles, snacks and chargers hang off any headrest — kid- and road-trip-proof, wipe-clean material."}
+];
+
+var DESC_FALLBACK="A Surge Auto Parts upgrade, chosen to drop in fast and make every drive better.";
+var cart=[];
+
+/* RENDER */
+var active='all';
+var CATS=[['all','All'],['Display','Smart display'],['Mounts','Mounts'],['Power','Charging'],['Lighting','Lighting'],['Clean','Clean & detail']];
+function renderFilters(){document.getElementById('filters').innerHTML=CATS.map(function(c){return '<button class="fb'+(c[0]===active?' on':'')+'" onclick="filterCat(\''+c[0]+'\')">'+c[1]+'</button>';}).join('');}
+function list(){return active==='all'?PRODUCTS:PRODUCTS.filter(function(p){return p.cat===active;});}
+function cardImg(p){return '<div class="pimg">'+(p.tag?'<span class="ptag">'+p.tag+'</span>':'')+p.icon+'</div>';}
+function renderGrid(){
+  var g=document.getElementById('grid');
+  g.innerHTML=list().map(function(p){
+    return '<div class="pcard"><div onclick="openPDP(\''+p.id+'\')">'+cardImg(p)+
+    '<div class="pbody"><div class="pcat">'+p.catLabel+'</div><h4>'+p.name+'</h4>'+
+    '<div class="pprice">$'+p.price.toFixed(2)+(p.was?'<span class="was">$'+p.was.toFixed(2)+'</span>':'')+'</div></div></div>'+
+    '<button class="atc" onclick="addItem(\''+p.id+'\',this)"><span class="sig"></span> Add to cart</button></div>';
+  }).join('');
+}
+function filterCat(c){active=c;renderFilters();renderGrid();observeCards();document.getElementById('shop').scrollIntoView({behavior:'smooth'});}
+
+/* cards light up as you "pass" them */
+var cardObserver;
+function observeCards(){
+  if(!('IntersectionObserver' in window)){document.querySelectorAll('.pcard').forEach(function(c){c.classList.add('pass');});return;}
+  if(cardObserver)cardObserver.disconnect();
+  cardObserver=new IntersectionObserver(function(entries){
+    entries.forEach(function(e){if(e.isIntersecting){e.target.classList.add('pass');cardObserver.unobserve(e.target);}});
+  },{threshold:.15});
+  document.querySelectorAll('.pcard').forEach(function(c,i){c.style.transitionDelay=(i%4*60)+'ms';cardObserver.observe(c);});
+}
+
+/* THE ROAD MOVES WITH YOU — scroll drives the lane speed + speedometer */
+(function roadEngine(){
+  var hud=document.getElementById('hud'),mph=document.getElementById('hud-mph'),center=document.querySelector('.highway .center .seg');
+  var lastY=window.pageYOffset,lastT=performance.now(),shown=0,target=0,cur=0,offset=0,idleTimer;
+  function onScroll(){
+    var y=window.pageYOffset,now=performance.now(),dt=Math.max(now-lastT,16);
+    var v=Math.abs(y-lastY)/dt; /* px per ms */
+    target=Math.min(120,Math.round(28+v*140)); /* idle cruise ~28, up to 120 */
+    offset+=(y-lastY)*0.14; /* push the lane dashes with scroll direction */
+    if(center)center.style.transform='translateX(-50%) translateY('+(offset%72)+'px)';
+    lastY=y;lastT=now;
+    if(!shown&&y>80){hud.classList.add('show');shown=1;}
+    clearTimeout(idleTimer);idleTimer=setTimeout(function(){target=y>80?24:0;},160);
+  }
+  function tick(){cur+=(target-cur)*0.08;if(mph)mph.textContent=Math.round(cur);requestAnimationFrame(tick);}
+  window.addEventListener('scroll',onScroll,{passive:true});requestAnimationFrame(tick);
+})();
+
+/* CART */
+function syncUI(){var n=cart.reduce(function(s,i){return s+i.qty;},0);['badge','badge-m'].forEach(function(id){var b=document.getElementById(id);b.textContent=n;b.style.display=n?'inline-flex':'none';});document.getElementById('dtotal').textContent='$'+cart.reduce(function(s,i){return s+i.price*i.qty;},0).toFixed(2);}
+function renderCart(){var b=document.getElementById('dbody');if(!cart.length){b.innerHTML='<div class="dempty">Your cart is empty.</div>';return;}b.innerHTML=cart.map(function(i){return '<div class="dline"><div class="di">'+i.icon+'</div><div><div class="dn">'+i.name+'</div><div class="dp">$'+(i.price*i.qty).toFixed(2)+' · qty '+i.qty+'</div></div><button class="drm" onclick="removeItem(\''+i.id+'\')">✕</button></div>';}).join('');}
+function addItem(id,btn){var p=PRODUCTS.find(function(x){return x.id===id;});var e=cart.find(function(x){return x.id===id;});if(e)e.qty++;else cart.push(Object.assign({},p,{qty:1}));syncUI();renderCart();toast('Added to cart');if(btn){btn.textContent='✓ Added';btn.classList.add('done');setTimeout(function(){btn.textContent='Add to cart';btn.classList.remove('done');},1600);}}
+function removeItem(id){cart=cart.filter(function(x){return x.id!==id;});syncUI();renderCart();}
+function openCart(){document.getElementById('veil').classList.add('open');document.getElementById('drawer').classList.add('open');document.body.style.overflow='hidden';}
+function closeCart(){document.getElementById('veil').classList.remove('open');document.getElementById('drawer').classList.remove('open');document.body.style.overflow='';}
+function checkout(){if(!cart.length){toast('Your cart is empty');return;}toast('Connect your store checkout here');}
+
+/* MENU */
+function toggleMenu(){var o=document.getElementById('mmenu').classList.toggle('open');document.getElementById('mveil').classList.toggle('open',o);document.getElementById('ham').classList.toggle('on',o);document.body.style.overflow=o?'hidden':'';}
+function closeMenu(){document.getElementById('mmenu').classList.remove('open');document.getElementById('mveil').classList.remove('open');document.getElementById('ham').classList.remove('on');document.body.style.overflow='';}
+function mNav(c){closeMenu();filterCat(c);}
+
+/* PDP */
+function openPDP(id){var p=PRODUCTS.find(function(x){return x.id===id;});if(!p)return;
+  document.getElementById('pdp-img').innerHTML=p.icon;
+  document.getElementById('pdp-info').innerHTML='<div class="pdp-cat">'+p.catLabel+'</div><div class="pdp-title">'+p.name+'</div><div class="pdp-price">$'+p.price.toFixed(2)+(p.was?'<span class="was">$'+p.was.toFixed(2)+'</span>':'')+'</div><div class="pdp-desc">'+(p.desc||DESC_FALLBACK)+'</div><button class="pdp-add" onclick="addItem(\''+p.id+'\',this)">Add to cart · $'+p.price.toFixed(2)+'</button><div class="pdp-meta"><div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg> Installs in seconds — no tools</div><div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="1" y="3" width="15" height="13"/><path d="M16 8h4l3 3v5h-7z"/></svg> Free US shipping on orders $50+</div><div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12a9 9 0 11-6.2-8.5"/><polyline points="21 3 21 9 15 9"/></svg> 30-day returns</div></div>';
+  document.getElementById('pdp').classList.add('open');document.body.style.overflow='hidden';document.getElementById('pdp').scrollTop=0;}
+function closePDP(){document.getElementById('pdp').classList.remove('open');document.body.style.overflow='';}
+
+/* MODALS */
+var MODALS={
+  contact:{t:'Contact',h:"<p>Questions about an order, a product, or whether something fits your car? We reply within 24 hours.</p><h4>Email us</h4><p><a href='mailto:"+CONTACT_EMAIL+"' style='color:var(--accent)'>"+CONTACT_EMAIL+"</a></p><p style='margin-top:1rem;font-size:.82rem;color:var(--muted)'>Replace this with your real support inbox before launch.</p>"},
+  shipping:{t:'Shipping',h:"<h4>Processing</h4><p>Orders are processed within 1–3 business days.</p><h4>Delivery</h4><p>US: 5–12 business days. International: 7–20 business days (varies by location). You'll get a tracking link once your order ships.</p><h4>Free shipping</h4><p>Free US shipping on orders over $50.</p><p style='margin-top:1rem;font-size:.82rem;color:var(--muted)'>Placeholder — set your real times before launch.</p>"},
+  returns:{t:'Returns',h:"<h4>30-day returns</h4><p>Return any unused item in its original packaging within 30 days for a refund. Contact us to start a return and we'll send instructions.</p><h4>Damaged or wrong item</h4><p>Message us right away with a photo and we'll make it right.</p><p style='margin-top:1rem;font-size:.82rem;color:var(--muted)'>Placeholder — set your real policy before launch.</p>"},
+  faq:{t:'FAQ',h:"<h4>Will the CarPlay adapter work with my car?</h4><p>It works with most cars that already have wired CarPlay built in (generally 2016+). Check your compatibility info before ordering.</p><h4>How long is shipping?</h4><p>1–3 days to process, then 5–12 business days in the US.</p><h4>Do these need installation?</h4><p>No — everything is plug-and-play. Most products install in under a minute.</p><h4>What's your return policy?</h4><p>30 days on unused items in original packaging.</p>"},
+  terms:{t:'Terms of Service',h:"<p>By using this site and placing an order you agree to these terms. All sales are subject to product availability and our refund policy. Prices and promotions may change without notice. Surge Auto Parts is not affiliated with Apple or Google; CarPlay and Android Auto are trademarks of their respective owners.</p><p style='margin-top:1rem;font-size:.82rem;color:var(--muted)'>Placeholder — replace with full terms before launch.</p>"},
+  privacy:{t:'Privacy Policy',h:"<p>We collect only the information needed to process your order and improve your experience — contact, shipping, and payment details handled through our checkout provider. We never sell your personal data.</p><p style='margin-top:1rem;font-size:.82rem;color:var(--muted)'>Placeholder — replace with full policy before launch.</p>"}
+};
+function openModal(k){var m=MODALS[k];if(!m)return;document.getElementById('modal-title').textContent=m.t;document.getElementById('modal-body').innerHTML=m.h;document.getElementById('modal-veil').classList.add('open');document.body.style.overflow='hidden';}
+function closeModal(){document.getElementById('modal-veil').classList.remove('open');document.body.style.overflow='';}
+
+/* TOAST */
+function toast(msg){var t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');setTimeout(function(){t.classList.remove('show');},2200);}
+
+/* CHAT */
+var chatOpen=false,chatStarted=false;
+var CHAT_ANSWERS={
+  fit:{q:"Will it fit my car?",a:"Most of our gear is universal — mounts, chargers, lights and cleaning tools fit any car. The CarPlay adapter works with cars that already have wired CarPlay built in (usually 2016+). Check each product's compatibility note."},
+  shipping:{q:"Shipping times",a:"Orders process in 1–3 business days. US delivery is 5–12 business days, international 7–20. You'll get tracking by email once it ships. 📦"},
+  returns:{q:"Returns",a:"30-day returns on unused items in original packaging. Email support@surgeautoparts.com to start one."},
+  install:{q:"Do I need to install it?",a:"Nope — everything's plug-and-play. Most products install in under a minute with no tools or wiring."},
+  contact:{q:"Talk to a human",a:"Anytime — email support@surgeautoparts.com and we'll get right back to you."}
+};
+function toggleChat(){chatOpen=!chatOpen;document.getElementById('chat-panel').classList.toggle('open',chatOpen);document.getElementById('chat-fab').classList.toggle('open',chatOpen);if(chatOpen&&!chatStarted){startChat();chatStarted=true;}}
+function chatPush(who,txt){var b=document.getElementById('chat-body');var m=document.createElement('div');m.className='msg '+who;m.textContent=txt;b.appendChild(m);b.scrollTop=b.scrollHeight;}
+function renderQuick(){document.getElementById('chat-quick').innerHTML=Object.keys(CHAT_ANSWERS).map(function(k){return '<button class="qbtn" onclick="chatAsk(\''+k+'\')">'+CHAT_ANSWERS[k].q+'</button>';}).join('');}
+function startChat(){chatPush('bot','Hey! 👋 Welcome to Surge Auto Parts. Pick a question below and I\'ll help right away — or email support@surgeautoparts.com.');renderQuick();}
+function chatAsk(k){var it=CHAT_ANSWERS[k];if(!it)return;chatPush('user',it.q);setTimeout(function(){chatPush('bot',it.a);},350);}
+
+/* HEADLIGHT follows cursor */
+(function headlight(){
+  var hl=document.getElementById('headlight');var raf;
+  window.addEventListener('pointermove',function(e){
+    if(e.pointerType==='touch')return;
+    hl.classList.add('on');
+    if(raf)return;
+    raf=requestAnimationFrame(function(){hl.style.setProperty('--hx',e.clientX+'px');hl.style.setProperty('--hy',e.clientY+'px');raf=0;});
+  },{passive:true});
+  window.addEventListener('pointerleave',function(){hl.classList.remove('on');});
+})();
+
+/* IGNITION reveals — sections power on when they scroll in */
+(function ignition(){
+  var els=document.querySelectorAll('.strip,.section,.cta-band');
+  if(!('IntersectionObserver' in window)){els.forEach(function(e){e.classList.add('lit');});return;}
+  var io=new IntersectionObserver(function(entries){entries.forEach(function(e){if(e.isIntersecting){e.target.classList.add('lit');io.unobserve(e.target);}});},{threshold:.1});
+  els.forEach(function(e){io.observe(e);});
+})();
+
+/* WIPER LOADER dismiss */
+(function loader(){
+  var l=document.getElementById('loader');if(!l)return;
+  function go(){l.classList.add('gone');setTimeout(function(){l.style.display='none';},700);}
+  if(document.readyState==='complete')setTimeout(go,900);
+  else window.addEventListener('load',function(){setTimeout(go,700);});
+  setTimeout(go,3200); /* safety: never trap the page */
+})();
+
+/* INIT */
+renderFilters();renderGrid();syncUI();observeCards();
+</script>
+</body>
+</html>
