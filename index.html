@@ -275,11 +275,10 @@ footer{border-top:1px solid var(--line);background:var(--bg2)}
 <div class="mmenu" id="mmenu">
   <div class="mh"><span class="bt" style="font-family:var(--D);font-weight:800;font-size:1.3rem">Surge</span><button class="close" onclick="closeMenu()">✕</button></div>
   <button class="mi" onclick="mNav('all')">Shop all</button>
-  <button class="mi" onclick="mNav('Display')">Smart display</button>
-  <button class="mi" onclick="mNav('Mounts')">Mounts</button>
-  <button class="mi" onclick="mNav('Power')">Charging</button>
+  <button class="mi" onclick="mNav('Tech')">Car Tech</button>
+  <button class="mi" onclick="mNav('Mounts')">Mounts &amp; Holders</button>
   <button class="mi" onclick="mNav('Lighting')">Lighting</button>
-  <button class="mi" onclick="mNav('Clean')">Clean &amp; detail</button>
+  <button class="mi" onclick="mNav('Interior')">Clean &amp; Interior</button>
   <button class="mi" onclick="closeMenu();openModal('contact')">Contact</button>
 </div>
 
@@ -345,11 +344,10 @@ footer{border-top:1px solid var(--line);background:var(--bg2)}
       <p>Car tech and interior upgrades that take seconds to install. Drive smarter.</p>
     </div>
     <div><h5>Shop</h5>
-      <button onclick="filterCat('Display')">CarPlay &amp; Tech</button>
-      <button onclick="filterCat('Mounts')">Mounts</button>
-      <button onclick="filterCat('Power')">Charging</button>
+      <button onclick="filterCat('Tech')">Car Tech</button>
+      <button onclick="filterCat('Mounts')">Mounts &amp; Holders</button>
       <button onclick="filterCat('Lighting')">Lighting</button>
-      <button onclick="filterCat('Clean')">Clean &amp; Detail</button>
+      <button onclick="filterCat('Interior')">Clean &amp; Interior</button>
     </div>
     <div><h5>Support</h5>
       <button onclick="openModal('shipping')">Shipping</button>
@@ -450,19 +448,18 @@ var SF_URL='https://'+SHOP_DOMAIN+'/api/'+SF_API+'/graphql.json';
 function sfQuery(query,variables){
   return fetch(SF_URL,{method:'POST',headers:{'Content-Type':'application/json','X-Shopify-Storefront-Access-Token':SF_TOKEN},body:JSON.stringify({query:query,variables:variables||{}})}).then(function(r){return r.json();});
 }
-var CATLABEL={Display:'Smart display',Mounts:'Mounts',Power:'Charging',Lighting:'Lighting',Org:'Organization',Clean:'Clean & detail'};
-var CATICON={Display:IC.display,Mounts:IC.mount,Power:IC.power,Lighting:IC.light,Org:IC.org,Clean:IC.clean};
-var CATDESC={Display:'Wireless CarPlay & smart screens',Mounts:'Magnetic and vent phone mounts',Power:'Fast car chargers',Lighting:'LED kits & projectors that set the mood',Org:'Organizers, fillers and trays',Clean:'Cleaning gel, vacuums and more'};
-var CATTILE_NAME={Display:'Smart display',Mounts:'Mounts & holders',Power:'Power & charging',Lighting:'Ambient lighting',Org:'Organization',Clean:'Clean & detail'};
+var CATLABEL={Tech:'Car Tech',Mounts:'Mounts & Holders',Lighting:'Lighting',Interior:'Clean & Interior'};
+var CATICON={Tech:IC.display,Mounts:IC.mount,Lighting:IC.light,Interior:IC.clean};
+var CATDESC={Tech:'Wireless CarPlay & fast charging',Mounts:'Magnetic & MagSafe phone mounts',Lighting:'LED kits, coasters & projectors',Interior:'Vacuums, cleaning gel & organizers'};
+var CATTILE_NAME={Tech:'Car Tech',Mounts:'Mounts & Holders',Lighting:'Ambient Lighting',Interior:'Clean & Interior'};
 function classify(t){
   var s=(t||'').toLowerCase();
-  if(/carplay|car play|android auto/.test(s))return 'Display';
-  if(/vacuum|cleaning|cleaner|\bgel\b|towel|microfiber|detail|polish|\bwash\b|\bwax\b/.test(s))return 'Clean';
+  if(/carplay|car play|android auto/.test(s))return 'Tech';
   if(/\bled\b|light|lamp|projector|ambient|rgb|glow|neon|coaster|sunset/.test(s))return 'Lighting';
   if(/mount|holder|cradle/.test(s))return 'Mounts';
-  if(/charg|\busb\b|power|adapter|cable/.test(s))return 'Power';
-  if(/organizer|organiser|\bgap\b|\bseat\b|tray|storage|filler/.test(s))return 'Org';
-  return 'Power';
+  if(/vacuum|cleaning|cleaner|\bgel\b|towel|microfiber|detail|polish|\bwash\b|\bwax\b|organizer|organiser|\bgap\b|\bseat\b|tray|storage|filler/.test(s))return 'Interior';
+  if(/charg|\busb\b|power|adapter|cable/.test(s))return 'Tech';
+  return 'Tech';
 }
 function withW(u,w){if(!u)return u;return u+(u.indexOf('?')>-1?'&':'?')+'width='+w;}
 function mapProduct(n){
@@ -478,7 +475,7 @@ function mapProduct(n){
 }
 function rebuildCats(){
   var present={};P.forEach(function(p){present[p.cat]=true;});
-  var order=['Display','Mounts','Power','Lighting','Org','Clean'];
+  var order=['Tech','Mounts','Lighting','Interior'];
   CATS=[['all','All']];CATTILES=[];
   order.forEach(function(c){if(present[c]){CATS.push([c,CATLABEL[c]]);CATTILES.push([c,CATTILE_NAME[c],CATDESC[c],CATICON[c]]);}});
 }
