@@ -485,8 +485,11 @@ function classify(t){
 }
 function withW(u,w){if(!u)return u;return u+(u.indexOf('?')>-1?'&':'?')+'width='+w;}
 function tidy(t){t=String(t||'').trim();if(t.length<=70)return t;var s=t.slice(0,60);return s.slice(0,Math.max(s.lastIndexOf(' '),30)).replace(/[\s,|\-&]+$/,'')+'…';}
+/* versions switched off in Shopify that the store feed still sends */
+var HIDE={'car-headrest-hooks-8-pack':/^(2|4)-pack$/i};
 function mapProduct(n){
-  var vs=((n.variants&&n.variants.nodes)||[]).filter(function(v){return !/2PCS/i.test(v.title||'');}).map(function(v){
+  var hide=HIDE[n.handle];
+  var vs=((n.variants&&n.variants.nodes)||[]).filter(function(v){return !/2PCS/i.test(v.title||'')&&!(hide&&hide.test(v.title||''));}).map(function(v){
     var pr=parseFloat(v.price.amount),c=v.compareAtPrice?parseFloat(v.compareAtPrice.amount):0;
     return {id:v.id,title:(v.title==='Default Title'?'':(v.title||'')),price:pr,was:c>pr?c:0,avail:v.availableForSale!==false,img:v.image?withW(v.image.url,900):'',opts:v.selectedOptions||[]};
   });
