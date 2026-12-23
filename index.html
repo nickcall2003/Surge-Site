@@ -488,7 +488,7 @@ function loadProducts(){
   var base="title handle description descriptionHtml productType tags featuredImage{url} priceRange{minVariantPrice{amount currencyCode}} ";
   var full="{ products(first:60,sortKey:BEST_SELLING){ nodes { "+base+"images(first:8){nodes{url}} variants(first:30){nodes{id title availableForSale price{amount} compareAtPrice{amount} image{url} selectedOptions{name value}}} } } }";
   var lite="{ products(first:60,sortKey:CREATED_AT,reverse:true){ nodes { "+base+"variants(first:30){nodes{id title availableForSale price{amount} selectedOptions{name value}}} } } }";
-  function use(d){var n=d&&d.data&&d.data.products&&d.data.products.nodes;if(!n||!n.length)throw new Error('no products');P=n.map(mapProduct).filter(function(p){return p.variantId;});renderAll();openFromHash();}
+  function use(d){var n=d&&d.data&&d.data.products&&d.data.products.nodes;if(!n||!n.length)throw new Error('no products');P=n.map(mapProduct).filter(function(p){return p.variantId;});P=P.map(function(p,i){var r=FIRST.indexOf(p.id);return [r<0?100+i:r,p];}).sort(function(a,b){return a[0]-b[0];}).map(function(a){return a[1];});renderAll();openFromHash();}
   return sfQuery(full).then(use).catch(function(){return sfQuery(lite).then(use);}).catch(function(){
     document.getElementById('grid').innerHTML="<div style='grid-column:1/-1;text-align:center;color:var(--muted2);padding:2.5rem 0'>We couldn't load the products. <button class='fb' onclick='location.reload()'>Try again</button></div>";
   });
@@ -522,6 +522,7 @@ function observe(){
 }
 
 function syncUI(){var n=cart.reduce(function(s,i){return s+i.qty;},0);['cb','cb2'].forEach(function(id){var b=document.getElementById(id);b.textContent=n;b.style.display=n?'inline-flex':'none';});document.getElementById('dtotal').textContent='$'+cart.reduce(function(s,i){return s+i.price*i.qty;},0).toFixed(2);}
+var FIRST=['wireless-carplay-adapter','led-car-interior-light-kit','portable-tire-inflator-jump-starter','tech-essentials','magnetic-wireless-car-charger-mount','12v-car-vacuum','mirror-dash-cam-4k','seat-back-organizer'];
 var FREE_AT=50;
 function renderCart(){var b=document.getElementById('db'),t=cart.reduce(function(s,i){return s+i.price*i.qty;},0),f=document.getElementById('fsm');
   f.innerHTML=!cart.length?'':t>=FREE_AT?"<b>You've got free US shipping.</b>":"Add <b>$"+(FREE_AT-t).toFixed(2)+"</b> more for free US shipping.";
