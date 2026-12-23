@@ -60,7 +60,7 @@ nav{position:sticky;top:0;z-index:50;display:flex;align-items:center;justify-con
 .mmenu.open{transform:translateX(0)}
 .mmenu .mh{display:flex;justify-content:space-between;align-items:center;margin-bottom:1rem}
 .mmenu .mh .close{background:none;border:none;color:var(--muted);font-size:1.4rem;cursor:pointer}
-.mmenu button.mi{background:none;border:none;color:var(--w);font-family:var(--D);font-weight:600;font-size:1.25rem;text-align:left;padding:.5rem 0;cursor:pointer}
+.mmenu .mi{display:block;line-height:1.25;background:none;border:none;color:var(--w);font-family:var(--D);font-weight:600;font-size:1.25rem;text-align:left;padding:.5rem 0;cursor:pointer}
 .mmenu button.mi:hover{color:var(--accent)}
 
 /* HERO */
@@ -155,8 +155,8 @@ footer{border-top:1px solid var(--line);background:var(--bg2)}
 .foot{max-width:1180px;margin:0 auto;padding:3rem 2rem 2rem;display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:2rem}
 .foot .fb-brand p{color:var(--muted);font-size:.88rem;max-width:17rem;margin-top:.8rem}
 .foot h5{font-family:var(--D);font-weight:600;font-size:.9rem;margin-bottom:.9rem}
-.foot button{display:block;background:none;border:none;color:var(--muted);font-family:var(--B);font-size:.88rem;margin-bottom:.55rem;cursor:pointer;text-align:left;padding:0;transition:color .15s}
-.foot button:hover{color:var(--accent)}
+.foot button,.foot a{display:block;background:none;border:none;color:var(--muted);font-family:var(--B);font-size:.88rem;margin-bottom:.55rem;cursor:pointer;text-align:left;padding:0;transition:color .15s}
+.foot button:hover,.foot a:hover{color:var(--accent)}
 .foot-bot{max-width:1180px;margin:0 auto;padding:1.4rem 2rem;border-top:1px solid var(--line);display:flex;justify-content:space-between;flex-wrap:wrap;gap:.8rem;font-size:.8rem;color:var(--muted)}
 
 .veil{position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:200;opacity:0;pointer-events:none;transition:.3s}
@@ -301,6 +301,7 @@ footer{border-top:1px solid var(--line);background:var(--bg2)}
   <button class="mi" onclick="mNav('Lighting')">Lighting</button>
   <button class="mi" onclick="mNav('Interior')">Clean &amp; Interior</button>
   <button class="mi" onclick="mNav('Bundles')">Bundles</button>
+  <a class="mi" href="faq.html">FAQ</a>
   <button class="mi" onclick="closeMenu();openModal('contact')">Contact</button>
 </div>
 
@@ -334,7 +335,7 @@ footer{border-top:1px solid var(--line);background:var(--bg2)}
 </div></div>
 
 <section class="wrap" id="categories">
-  <div class="sec-head"><div><h2>Shop by category</h2><p>Everything drops in and works. No tools needed.</p></div></div>
+  <div class="sec-head"><div><h2>Shop by category</h2><p>Most of it plugs in, clips on or sticks on in minutes.</p></div></div>
   <div class="cats" id="cats"></div>
 </section>
 
@@ -345,10 +346,10 @@ footer{border-top:1px solid var(--line);background:var(--bg2)}
 </section>
 
 <section class="wrap" id="how" style="padding-top:1rem">
-  <div class="sec-head"><div><h2>No tools. No installer.</h2><p>If it takes longer than your coffee, we built it wrong.</p></div></div>
+  <div class="sec-head"><div><h2>How it works</h2><p>Pick it, plug it in, drive.</p></div></div>
   <div class="how">
     <div class="step"><div class="n">1</div><h3>Pick your upgrade</h3><p>Browse by category and grab what your car's been missing. Fitment info is on the product page.</p></div>
-    <div class="step"><div class="n">2</div><h3>Plug it in</h3><p>It ships ready to go. Most products plug in, clip on or stick on in minutes. No tools needed.</p></div>
+    <div class="step"><div class="n">2</div><h3>Plug it in</h3><p>It ships ready to go. Most products plug in, clip on or stick on in minutes.</p></div>
     <div class="step"><div class="n">3</div><h3>Drive better</h3><p>Enjoy the upgrade and come back for the next one. Backed by 30-day returns.</p></div>
   </div>
 </section>
@@ -373,14 +374,16 @@ footer{border-top:1px solid var(--line);background:var(--bg2)}
       <button onclick="filterCat('Bundles')">Bundles</button>
     </div>
     <div><h5>Support</h5>
-      <button onclick="openModal('shipping')">Shipping</button>
-      <button onclick="openModal('returns')">Returns</button>
-      <button onclick="openModal('faq')">FAQ</button>
+      <a href="shipping-policy.html">Shipping</a>
+      <a href="refund-policy.html">Returns &amp; refunds</a>
+      <a href="faq.html">FAQ</a>
       <button onclick="openModal('contact')">Contact</button>
     </div>
     <div><h5>Legal</h5>
-      <button onclick="openModal('terms')">Terms</button>
-      <button onclick="openModal('privacy')">Privacy</button>
+      <a href="terms-of-service.html">Terms of Service</a>
+      <a href="privacy-policy.html">Privacy Policy</a>
+      <a href="refund-policy.html">Refund Policy</a>
+      <a href="shipping-policy.html">Shipping Policy</a>
     </div>
   </div>
   <div class="foot-bot">
@@ -447,7 +450,7 @@ function sfQuery(query,variables){
 }
 var CATLABEL={Tech:'Car Tech',Mounts:'Mounts & Holders',Lighting:'Lighting',Interior:'Clean & Interior',Bundles:'Bundles'};
 var CATICON={Tech:IC.display,Mounts:IC.mount,Lighting:IC.light,Interior:IC.clean,Bundles:IC.org};
-var CATDESC={Tech:'Wireless CarPlay & fast charging',Mounts:'Magnetic & MagSafe phone mounts',Lighting:'LED kits & light-up coasters',Interior:'Vacuum, cleaning gel & gap fillers',Bundles:'Buy together and save'};
+var CATDESC={Tech:'CarPlay, dash cam & charging',Mounts:'Magnetic & MagSafe phone mounts',Lighting:'LED kits & light-up coasters',Interior:'Organizers, vacuum & sunshade',Bundles:'Buy together and save'};
 var CATTILE_NAME={Tech:'Car Tech',Mounts:'Mounts & Holders',Lighting:'Ambient Lighting',Interior:'Clean & Interior',Bundles:'Bundles'};
 var TYPECAT={'car tech':'Tech','mounts':'Mounts','lighting':'Lighting','clean & interior':'Interior','bundles':'Bundles'};
 function esc(t){return String(t==null?'':t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');}
@@ -564,18 +567,13 @@ function renderPDP(main){var p=pdpP,v=pdpV,e=document.getElementById('pdp-im');
   var ck="<svg viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2'><polyline points='20 6 9 17 4 12'/></svg>";
   document.getElementById('pdp-info').innerHTML="<div class='pdp-ct'>"+esc(p.catL)+"</div><div class='pdp-tl'>"+esc(p.name)+"</div><div class='pdp-pr'>$"+v.price.toFixed(2)+(v.was?"<span class='was'>$"+v.was.toFixed(2)+"</span>":"")+"</div>"+opts+
     "<button class='pdp-add'"+(v.avail?'':' disabled')+" onclick=\"addItem(pdpP.id,this,pdpV.id)\">"+(v.avail?"Add to cart · $"+v.price.toFixed(2):'Sold out')+"</button>"+
-    "<div class='pdp-meta'><div>"+ck+" Free US shipping on orders $50+</div><div>"+ck+" 30-day returns on unused items</div><div>"+ck+" No tools needed</div></div><div class='pdp-ds' style='margin-top:1.2rem'>"+p.desc+"</div>";}
+    "<div class='pdp-meta'><div>"+ck+" Free US shipping on orders $50+</div><div>"+ck+" <a href='refund-policy.html' style='text-decoration:underline'>30-day returns</a> on unused items</div></div><div class='pdp-ds' style='margin-top:1.2rem'>"+p.desc+"</div>";}
 function findV(p,n,q){return p.variants.find(function(x){return optVal(x,n)===q&&pickOpts(p).every(function(m){return m===n||optVal(x,m)===optVal(pdpV,m);});})||p.variants.find(function(x){return optVal(x,n)===q;});}
 function pickV(b){var v=findV(pdpP,b.getAttribute('data-n'),b.getAttribute('data-v'));if(!v)return;pdpV=v;var cur=document.querySelector('#pdp-im img');renderPDP(v.img||(cur?cur.getAttribute('src'):''));}
 function closePDP(){document.getElementById('pdp').classList.remove('open');document.body.style.overflow='';try{history.replaceState(null,'',location.pathname+location.search);}catch(e){}}
 
 var M={
-  contact:{t:'Contact',h:"<p>Questions about an order, a product, or whether something fits your car? Send us a message and include your order number if you have one.</p><p style='margin-top:1rem'><a href='"+CONTACT_URL+"' target='_blank' rel='noopener' style='color:var(--accent);font-weight:600'>Open the contact form</a></p>"},
-  shipping:{t:'Shipping',h:"<h4>Where we ship</h4><p>We currently ship within the United States.</p><h4>Cost</h4><p>Standard shipping is $5.99. Orders of $50 or more ship free. Some items ship free on their own. You'll see the final cost at checkout before you pay.</p><h4>Timing</h4><p>Orders take 1 to 3 business days to process. Delivery usually takes 5 to 12 business days after that. These are estimates, not guarantees.</p><h4>Tracking</h4><p>We'll email you tracking once your order ships.</p><h4>Separate packages</h4><p>Items in one order, including bundles, may ship from different places and arrive on different days.</p>"},
-  returns:{t:'Returns',h:"<h4>30-day returns</h4><p>You have 30 days after you receive your order to ask for a return. The item needs to be unused and in its original packaging.</p><h4>How to start one</h4><p><a href='"+CONTACT_URL+"' target='_blank' rel='noopener' style='color:var(--accent)'>Send us a message</a> with your order number. Please wait for our reply before you send anything back, so we can tell you where to send it.</p><h4>Damaged or wrong item</h4><p>Message us right away with a photo and we'll make it right.</p><h4>Refunds</h4><p>Once we receive and check your return, approved refunds go back to your original payment method. Your bank may take a few more days to post it.</p>"},
-  faq:{t:'FAQ',h:"<h4>Will the CarPlay adapter fit my car?</h4><p>It works if your car already has wired CarPlay or wired Android Auto. If you plug your phone in today and it comes up on the screen, you're good. It does not add CarPlay to a car that doesn't have it.</p><h4>How long is shipping?</h4><p>1 to 3 business days to process, then 5 to 12 business days in the US.</p><h4>How much is shipping?</h4><p>$5.99, or free on orders of $50 or more.</p><h4>Do these need installation?</h4><p>Everything is made to install yourself with no tools.</p><h4>Returns?</h4><p>30 days on unused items in original packaging.</p>"},
-  terms:{t:'Terms of Service',h:"<p>By using this site and placing an order you agree to these terms. All sales are subject to product availability and our return policy. Prices and promotions may change without notice. If we can't fill an order, we'll cancel it and refund you.</p><p style='margin-top:.8rem'>Check that a product fits your vehicle before you order. Don't install or adjust products while driving.</p><p style='margin-top:.8rem'>Surge Auto Parts is not affiliated with Apple or Google. CarPlay, MagSafe and Android Auto are trademarks of their respective owners.</p>"},
-  privacy:{t:'Privacy Policy',h:"<p>Our store and checkout run on Shopify, which processes your order and payment details. Our full policy covers what we collect, how it's used and the choices you have.</p><p style='margin-top:1rem'><a href='https://checkout.shopify.com/87809261789/policies/50738364637.html?locale=en' target='_blank' rel='noopener' style='color:var(--accent);font-weight:600'>Read the full privacy policy</a></p>"}
+  contact:{t:'Contact',h:"<p>Questions about an order, a product, or whether something fits your car? Send us a message and include your order number if you have one.</p><p style='margin-top:1rem'><a href='"+CONTACT_URL+"' target='_blank' rel='noopener' style='color:var(--accent);font-weight:600'>Open the contact form</a></p>"}
 };
 function openModal(k){var m=M[k];if(!m)return;document.getElementById('mt').textContent=m.t;document.getElementById('mb').innerHTML=m.h;document.getElementById('mv').classList.add('open');document.body.style.overflow='hidden';}
 function closeModal(){document.getElementById('mv').classList.remove('open');document.body.style.overflow='';}
@@ -584,10 +582,10 @@ function toast(t){var el=document.getElementById('toast');el.textContent=t;el.cl
 
 var chatOpen=false,chatStarted=false;
 var CA={
-  fit:{q:"Will it fit my car?",a:"Most of our gear is universal — mounts, chargers, lights and cleaning tools fit any car. The CarPlay adapter only works in cars that already have wired CarPlay or wired Android Auto."},
+  fit:{q:"Will it fit my car?",a:"Most of our gear fits most cars. The CarPlay adapter only works in cars that already have wired CarPlay or wired Android Auto. Check the product page or the FAQ for details."},
   ship:{q:"Shipping times",a:"Orders process in 1-3 business days. US delivery is usually 5-12 business days after that. You'll get tracking once it ships."},
   ret:{q:"Returns",a:"30-day returns on unused items in original packaging. Tap Send us a message below to start one."},
-  install:{q:"Do I install it?",a:"You do, and no tools are needed. Most of it just plugs in, clips on or sticks on."},
+  install:{q:"Do I install it?",a:"You do. Most of it just plugs in, clips on or sticks on. The mirror dash cam takes longer because you run a cable to the rear camera."},
   human:{q:"Talk to a human",a:"Tap Send us a message below and include your order number if you have one."}
 };
 function toggleChat(){chatOpen=!chatOpen;document.getElementById('cpanel').classList.toggle('open',chatOpen);document.getElementById('cfab').classList.toggle('open',chatOpen);if(chatOpen&&!chatStarted){startChat();chatStarted=true;}}
