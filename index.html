@@ -564,7 +564,7 @@ function observe(){
 }
 
 function syncUI(){var n=cart.reduce(function(s,i){return s+i.qty;},0);['cb','cb2'].forEach(function(id){var b=document.getElementById(id);b.textContent=n;b.style.display=n?'inline-flex':'none';});document.getElementById('dtotal').textContent='$'+cart.reduce(function(s,i){return s+i.price*i.qty;},0).toFixed(2);}
-var FIRST=['wireless-carplay-adapter','led-car-interior-light-kit','portable-tire-inflator-jump-starter','tech-essentials','magnetic-wireless-car-charger-mount','12v-car-vacuum','mirror-dash-cam-4k','seat-back-organizer'];
+var FIRST=['wireless-carplay-adapter','led-car-interior-light-kit','portable-tire-inflator-jump-starter','roadside-emergency-kit','tech-essentials','magnetic-wireless-car-charger-mount','12v-car-vacuum','mirror-dash-cam-4k','seat-back-organizer'];
 var FREE_AT=50;
 function renderCart(){var b=document.getElementById('db'),t=cart.reduce(function(s,i){return s+i.price*i.qty;},0),f=document.getElementById('fsm');
   f.innerHTML=!cart.length?'':t>=FREE_AT?"<b>You've got free US shipping.</b>":"Add <b>$"+(FREE_AT-t).toFixed(2)+"</b> more for free US shipping.";
