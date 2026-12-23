@@ -253,6 +253,7 @@ footer{border-top:1px solid var(--line);background:var(--bg2)}
 .cf a{color:var(--accent)}
 
 @media(prefers-reduced-motion:reduce){.card{opacity:1;transform:none}}
+@media(max-width:760px){.nav-links{display:none}.nav-mob{display:flex}}
 @media(max-width:900px){
   .hero-inner{grid-template-columns:1fr;padding-top:3.5rem}
   .hero-card{max-width:360px;order:-1}
@@ -262,7 +263,7 @@ footer{border-top:1px solid var(--line);background:var(--bg2)}
   .pdp-grid{grid-template-columns:1fr;gap:1.6rem}
 }
 @media(max-width:560px){
-  nav{padding:.9rem 1.2rem}.nav-links{display:none}.nav-mob{display:flex}
+  nav{padding:.9rem 1.2rem}
   .hero-inner,.wrap{padding-left:1.2rem;padding-right:1.2rem}
   .grid{grid-template-columns:repeat(2,1fr);gap:.9rem}
   .foot{grid-template-columns:1fr}.foot .fb-brand{grid-column:1}
