@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Surge Auto Parts — Upgrade Every Drive</title>
-<meta name="description" content="Car tech and interior upgrades you install yourself. Wireless CarPlay, mounts, chargers, LED kits, cleaning gear and more.">
+<meta name="description" content="Car tech, lighting, organizers, cleaning gear and roadside tools. Wireless CarPlay, mounts, chargers, LED kits and more, with free US shipping on orders $50+.">
 <link rel="canonical" href="https://surgeautoparts.com/">
 <link rel="icon" type="image/png" href="surge-logo.png">
 <meta property="og:type" content="website">
@@ -106,7 +106,14 @@ nav{position:sticky;top:0;z-index:50;display:flex;align-items:center;justify-con
 .sec-head h2{font-family:var(--D);font-weight:700;font-size:clamp(1.8rem,3.4vw,2.5rem);letter-spacing:-.02em;line-height:1.1}
 .sec-head p{color:var(--muted);font-size:.95rem;margin-top:.3rem}
 
-.filters{display:flex;gap:.5rem;flex-wrap:wrap;margin-bottom:2rem}
+.tools{display:flex;gap:.7rem;margin-bottom:1rem}
+.tools input,.tools select{background:var(--panel);border:1px solid var(--line2);color:var(--w);border-radius:10px;font-family:var(--B);font-size:1rem;padding:.75rem .9rem;min-width:0}
+.tools input{flex:1 1 0}.tools select{flex:0 0 auto;width:11.5rem}
+section{scroll-margin-top:70px}
+.tools input::placeholder{color:var(--muted2)}
+.tools input:focus-visible,.tools select:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.count{color:var(--muted2);font-size:.88rem;margin-bottom:1.1rem;min-height:1.4em}
+.filters{display:flex;gap:.5rem;flex-wrap:wrap;margin-bottom:1rem}
 .fb{background:rgba(255,255,255,.03);border:1px solid var(--line2);color:var(--muted2);padding:.5rem 1rem;border-radius:20px;font-family:var(--B);font-size:.84rem;font-weight:500;cursor:pointer;transition:.15s}
 .fb:hover{color:var(--w);border-color:var(--w)}
 .fb.on{background:var(--accent);border-color:var(--accent);color:#06121a;font-weight:600}
@@ -250,7 +257,7 @@ footer{border-top:1px solid var(--line);background:var(--bg2)}
   .hero-inner{grid-template-columns:1fr;padding-top:3.5rem}
   .hero-card{max-width:360px;order:-1}
   .grid{grid-template-columns:repeat(2,1fr)}
-  .cats,.how{grid-template-columns:1fr}
+  .how{grid-template-columns:1fr}.cats{grid-template-columns:1fr 1fr;gap:.8rem}.cat{flex-direction:column;align-items:flex-start;gap:.6rem;padding:1.1rem}
   .foot{grid-template-columns:1fr 1fr}.foot .fb-brand{grid-column:1/3}
   .pdp-grid{grid-template-columns:1fr;gap:1.6rem}
 }
@@ -260,6 +267,8 @@ footer{border-top:1px solid var(--line);background:var(--bg2)}
   .grid{grid-template-columns:repeat(2,1fr);gap:.9rem}
   .foot{grid-template-columns:1fr}.foot .fb-brand{grid-column:1}
   .hero-trust{gap:1.4rem}
+  .tools select{width:7.6rem;padding-left:.7rem;padding-right:.3rem}
+  .filters{flex-wrap:nowrap;overflow-x:auto;margin-left:-1.2rem;margin-right:-1.2rem;padding:0 1.2rem .3rem;scrollbar-width:none}.filters::-webkit-scrollbar{display:none}.fb{flex:none}
   .pdp-top,.pdp-grid{padding-left:1.2rem;padding-right:1.2rem}
 }
 </style>
@@ -281,6 +290,7 @@ footer{border-top:1px solid var(--line);background:var(--bg2)}
   </div>
   <div class="nav-links">
     <button class="lnk" onclick="scrollToId('shop')">Shop</button>
+    <button class="lnk" onclick="goFind()">Search</button>
     <button class="lnk" onclick="scrollToId('categories')">Categories</button>
     <button class="lnk" onclick="scrollToId('how')">How it works</button>
     <button class="lnk" onclick="openModal('contact')">Contact</button>
@@ -295,11 +305,14 @@ footer{border-top:1px solid var(--line);background:var(--bg2)}
 <div class="mveil" id="mveil" onclick="closeMenu()"></div>
 <div class="mmenu" id="mmenu">
   <div class="mh"><span class="bt" style="font-family:var(--D);font-weight:800;font-size:1.3rem">Surge</span><button class="close" onclick="closeMenu()">✕</button></div>
+  <button class="mi" onclick="goFind()">Search</button>
   <button class="mi" onclick="mNav('all')">Shop all</button>
   <button class="mi" onclick="mNav('Tech')">Car Tech</button>
   <button class="mi" onclick="mNav('Mounts')">Mounts &amp; Holders</button>
   <button class="mi" onclick="mNav('Lighting')">Lighting</button>
-  <button class="mi" onclick="mNav('Interior')">Clean &amp; Interior</button>
+  <button class="mi" onclick="mNav('Cleaning')">Cleaning &amp; Detailing</button>
+  <button class="mi" onclick="mNav('Interior')">Interior &amp; Organizers</button>
+  <button class="mi" onclick="mNav('Safety')">Safety &amp; Tools</button>
   <button class="mi" onclick="mNav('Bundles')">Bundles</button>
   <a class="mi" href="faq.html">FAQ</a>
   <button class="mi" onclick="closeMenu();openModal('contact')">Contact</button>
@@ -341,7 +354,9 @@ footer{border-top:1px solid var(--line);background:var(--bg2)}
 
 <section class="wrap" id="shop" style="padding-top:1rem">
   <div class="sec-head"><div><h2>Shop the collection</h2><p>Tap any product for details. Free US shipping on orders $50+ and 30-day returns.</p></div></div>
+  <div class="tools"><input id="find" type="search" placeholder="Search products" aria-label="Search products" autocomplete="off" oninput="onFind(this.value)"><select id="sort" aria-label="Sort products" onchange="order=this.value;renderGrid()"><option value="">Featured</option><option value="low">Price: low to high</option><option value="high">Price: high to low</option></select></div>
   <div class="filters" id="filters"></div>
+  <p class="count" id="count" aria-live="polite"></p>
   <div class="grid" id="grid"></div>
 </section>
 
@@ -370,7 +385,9 @@ footer{border-top:1px solid var(--line);background:var(--bg2)}
       <button onclick="filterCat('Tech')">Car Tech</button>
       <button onclick="filterCat('Mounts')">Mounts &amp; Holders</button>
       <button onclick="filterCat('Lighting')">Lighting</button>
-      <button onclick="filterCat('Interior')">Clean &amp; Interior</button>
+      <button onclick="filterCat('Cleaning')">Cleaning &amp; Detailing</button>
+      <button onclick="filterCat('Interior')">Interior &amp; Organizers</button>
+      <button onclick="filterCat('Safety')">Safety &amp; Tools</button>
       <button onclick="filterCat('Bundles')">Bundles</button>
     </div>
     <div><h5>Support</h5>
@@ -432,6 +449,7 @@ var IC={
   power:"<svg viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='1.4'><path d='M13 2L5 14h6l-1 8 8-12h-6z'/></svg>",
   light:"<svg viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='1.4'><path d='M4 14a8 8 0 0116 0'/><line x1='12' y1='6' x2='12' y2='2'/><path d='M4 14h16v3H4z'/></svg>",
   org:"<svg viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='1.4'><path d='M3 3h18v4H3z'/><path d='M5 7v13a1 1 0 001 1h12a1 1 0 001-1V7'/></svg>",
+  box:"<svg viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='1.4'><path d='M12 2l9 5v10l-9 5-9-5V7z'/><path d='M3 7l9 5 9-5M12 12v10'/></svg>",
   clean:"<svg viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='1.4'><circle cx='12' cy='12' r='9'/><path d='M8 12a4 4 0 008 0'/></svg>"
 };
 
@@ -448,22 +466,25 @@ var SF_URL='https://'+SHOP_DOMAIN+'/api/'+SF_API+'/graphql.json';
 function sfQuery(query,variables){
   return fetch(SF_URL,{method:'POST',headers:{'Content-Type':'application/json','X-Shopify-Storefront-Access-Token':SF_TOKEN},body:JSON.stringify({query:query,variables:variables||{}})}).then(function(r){return r.json();});
 }
-var CATLABEL={Tech:'Car Tech',Mounts:'Mounts & Holders',Lighting:'Lighting',Interior:'Clean & Interior',Bundles:'Bundles'};
-var CATICON={Tech:IC.display,Mounts:IC.mount,Lighting:IC.light,Interior:IC.clean,Bundles:IC.org};
-var CATDESC={Tech:'CarPlay, dash cam & charging',Mounts:'Magnetic & MagSafe phone mounts',Lighting:'LED kits & light-up coasters',Interior:'Organizers, vacuum & cleaning gel',Bundles:'Buy together and save'};
-var CATTILE_NAME={Tech:'Car Tech',Mounts:'Mounts & Holders',Lighting:'Ambient Lighting',Interior:'Clean & Interior',Bundles:'Bundles'};
-var TYPECAT={'car tech':'Tech','mounts':'Mounts','lighting':'Lighting','clean & interior':'Interior','bundles':'Bundles'};
+var CATLABEL={Tech:'Car Tech',Mounts:'Mounts & Holders',Lighting:'Lighting',Cleaning:'Cleaning & Detailing',Interior:'Interior & Organizers',Safety:'Safety & Tools',Bundles:'Bundles'};
+var CATICON={Tech:IC.display,Mounts:IC.mount,Lighting:IC.light,Cleaning:IC.clean,Interior:IC.org,Safety:IC.power,Bundles:IC.box};
+var CATDESC={Tech:'CarPlay, dash cam & charging',Mounts:'Magnetic & MagSafe phone mounts',Lighting:'LED kits & light-up coasters',Cleaning:'Vacuum & cleaning gel',Interior:'Organizers, hooks & gap fillers',Safety:'Tire inflator & jump starter',Bundles:'Buy together and save'};
+var CATTILE_NAME={Tech:'Car Tech',Mounts:'Mounts & Holders',Lighting:'Ambient Lighting',Cleaning:'Cleaning & Detailing',Interior:'Interior & Organizers',Safety:'Safety & Tools',Bundles:'Bundles'};
+var TYPECAT={'car tech':'Tech','mounts':'Mounts','lighting':'Lighting','clean & interior':'Interior','interior & organizers':'Interior','cleaning & detailing':'Cleaning','safety & tools':'Safety','bundles':'Bundles'};
 function esc(t){return String(t==null?'':t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');}
 function classify(t){
   var s=(t||'').toLowerCase();
   if(/carplay|car play|android auto/.test(s))return 'Tech';
+  if(/inflator|jump ?start|jumper|roadside|emergency|first aid|air compressor|tow strap|tool kit|escape tool/.test(s))return 'Safety';
   if(/\bled\b|light|lamp|projector|ambient|rgb|glow|neon|coaster|sunset/.test(s))return 'Lighting';
   if(/mount|holder|cradle/.test(s))return 'Mounts';
-  if(/vacuum|cleaning|cleaner|\bgel\b|towel|microfiber|detail|polish|\bwash\b|\bwax\b|organizer|organiser|\bgap\b|\bseat\b|tray|storage|filler/.test(s))return 'Interior';
+  if(/vacuum|cleaning|cleaner|\bgel\b|towel|microfiber|detail|polish|\bwash\b|\bwax\b|ceramic/.test(s))return 'Cleaning';
+  if(/organizer|organiser|\bgap\b|\bseat\b|tray|storage|filler|hook|cover|floor mat|trash|sunshade|sun shade/.test(s))return 'Interior';
   if(/charg|\busb\b|power|adapter|cable/.test(s))return 'Tech';
   return 'Tech';
 }
 function withW(u,w){if(!u)return u;return u+(u.indexOf('?')>-1?'&':'?')+'width='+w;}
+function tidy(t){t=String(t||'').trim();if(t.length<=70)return t;var s=t.slice(0,60);return s.slice(0,Math.max(s.lastIndexOf(' '),30)).replace(/[\s,|\-&]+$/,'')+'…';}
 function mapProduct(n){
   var vs=((n.variants&&n.variants.nodes)||[]).filter(function(v){return !/2PCS/i.test(v.title||'');}).map(function(v){
     var pr=parseFloat(v.price.amount),c=v.compareAtPrice?parseFloat(v.compareAtPrice.amount):0;
@@ -473,23 +494,28 @@ function mapProduct(n){
   var cat=TYPECAT[(n.productType||'').toLowerCase()]||classify(n.title+' '+(n.productType||'')+' '+((n.tags||[]).join(' ')));
   var img=n.featuredImage?withW(n.featuredImage.url,900):'';
   var imgs=((n.images&&n.images.nodes)||[]).map(function(i){return withW(i.url,900);}); if(!imgs.length&&img)imgs=[img];
-  return {id:n.handle,variants:vs,variantId:v?v.id:null,name:n.title,cat:cat,catL:CATLABEL[cat]||'',
+  return {id:n.handle,variants:vs,variantId:v?v.id:null,name:tidy(n.title),txt:(n.title+' '+(n.productType||'')+' '+(CATLABEL[cat]||'')+' '+((n.tags||[]).join(' '))+' '+(n.description||'')).toLowerCase(),cat:cat,catL:CATLABEL[cat]||'',
     price:v?v.price:parseFloat(n.priceRange.minVariantPrice.amount),was:v?v.was:0,tag:cat==='Bundles'?'Bundle':(v&&v.was?'Sale':''),
     img:img,imgs:imgs,ic:CATICON[cat]||IC.display,desc:n.descriptionHtml||esc(n.description)||FALLBACK,avail:v?v.avail:false};
 }
 function rebuildCats(){
   var present={};P.forEach(function(p){present[p.cat]=true;});
-  var order=['Tech','Mounts','Lighting','Interior','Bundles'];
+  var order=['Tech','Mounts','Lighting','Cleaning','Interior','Safety','Bundles'];
   CATS=[['all','All']];CATTILES=[];
   order.forEach(function(c){if(present[c]){CATS.push([c,CATLABEL[c]]);CATTILES.push([c,CATTILE_NAME[c],CATDESC[c],CATICON[c]]);}});
 }
 function renderAll(){rebuildCats();renderCats();renderFilters();renderGrid();}
 function loadProducts(){
   var base="title handle description descriptionHtml productType tags featuredImage{url} priceRange{minVariantPrice{amount currencyCode}} ";
-  var full="{ products(first:60,sortKey:BEST_SELLING){ nodes { "+base+"images(first:8){nodes{url}} variants(first:30){nodes{id title availableForSale price{amount} compareAtPrice{amount} image{url} selectedOptions{name value}}} } } }";
-  var lite="{ products(first:60,sortKey:CREATED_AT,reverse:true){ nodes { "+base+"variants(first:30){nodes{id title availableForSale price{amount} selectedOptions{name value}}} } } }";
-  function use(d){var n=d&&d.data&&d.data.products&&d.data.products.nodes;if(!n||!n.length)throw new Error('no products');P=n.map(mapProduct).filter(function(p){return p.variantId;});P=P.map(function(p,i){var r=FIRST.indexOf(p.id);return [r<0?100+i:r,p];}).sort(function(a,b){return a[0]-b[0];}).map(function(a){return a[1];});renderAll();openFromHash();}
-  return sfQuery(full).then(use).catch(function(){return sfQuery(lite).then(use);}).catch(function(){
+  function q(rich,after){return "{ products(first:50"+(after?",after:\""+after+"\"":"")+",sortKey:BEST_SELLING){ pageInfo{hasNextPage endCursor} nodes { "+base+(rich?"images(first:8){nodes{url}} ":"")+"variants(first:30){nodes{id title availableForSale price{amount} "+(rich?"compareAtPrice{amount} image{url} ":"")+"selectedOptions{name value}}} } } }";}
+  var all=[];
+  function show(){P=all.map(mapProduct).filter(function(p){return p.variantId;});P=P.map(function(p,i){var r=FIRST.indexOf(p.id);return [r<0?100+i:r,p];}).sort(function(a,b){return a[0]-b[0];}).map(function(a){return a[1];});renderAll();}
+  function pull(rich,after){return sfQuery(q(rich,after)).then(function(d){
+    var c=d&&d.data&&d.data.products;if(!c||!c.nodes||(!c.nodes.length&&!all.length))throw new Error('no products');
+    all=all.concat(c.nodes);show();if(!after)openFromHash();
+    if(c.pageInfo&&c.pageInfo.hasNextPage&&all.length<1000)return pull(rich,c.pageInfo.endCursor).then(function(){if(!document.getElementById('pdp').classList.contains('open'))openFromHash();},function(){});
+  });}
+  return pull(true).catch(function(){all=[];return pull(false);}).catch(function(){
     document.getElementById('grid').innerHTML="<div style='grid-column:1/-1;text-align:center;color:var(--muted2);padding:2.5rem 0'>We couldn't load the products. <button class='fb' onclick='location.reload()'>Try again</button></div>";
   });
 }
@@ -498,10 +524,23 @@ var active='all';
 function imgCell(p){return p.img?"<img loading='lazy' src='"+esc(p.img)+"' alt='"+esc(p.name)+"'>":"<span class='ph'>"+p.ic+"</span>";}
 function renderCats(){document.getElementById('cats').innerHTML=CATTILES.map(function(c){return "<div class='cat' onclick=\"filterCat('"+c[0]+"')\"><div class='ci'>"+c[3]+"</div><div><h3>"+c[1]+"</h3><p>"+c[2]+"</p></div></div>";}).join('');}
 function renderFilters(){document.getElementById('filters').innerHTML=CATS.map(function(c){return "<button class='fb"+(c[0]===active?' on':'')+"' onclick=\"filterCat('"+c[0]+"')\">"+c[1]+"</button>";}).join('');}
-function listP(){return active==='all'?P:P.filter(function(p){return p.cat===active;});}
+var find='',order='';
+function listP(){
+  var words=find.toLowerCase().split(/\s+/).filter(Boolean);
+  var l=P.filter(function(p){return (active==='all'||p.cat===active)&&words.every(function(w){return p.txt.indexOf(w)>-1||(w.length>3&&w.slice(-1)==='s'&&p.txt.indexOf(w.slice(0,-1))>-1);});});
+  if(words.length)l=l.map(function(p,i){var n=p.name.toLowerCase();return [words.every(function(w){return n.indexOf(w)>-1;})?0:1,i,p];}).sort(function(a,b){return a[0]-b[0]||a[1]-b[1];}).map(function(a){return a[2];});
+  if(order==='low')l=l.slice().sort(function(a,b){return a.price-b.price;});
+  if(order==='high')l=l.slice().sort(function(a,b){return b.price-a.price;});
+  return l;
+}
+function onFind(v){find=v.trim();if(find&&active!=='all'){active='all';renderFilters();}renderGrid();}
+function clearFind(){find='';document.getElementById('find').value='';active='all';renderFilters();renderGrid();}
+function goFind(){closeMenu();scrollToId('shop');setTimeout(function(){document.getElementById('find').focus({preventScroll:true});},450);}
 function renderGrid(){
-  var g=document.getElementById('grid');
-  g.innerHTML=listP().map(function(p){
+  var g=document.getElementById('grid'),L=listP();
+  document.getElementById('count').textContent=P.length?L.length+(L.length===1?' product':' products'):'';
+  if(P.length&&!L.length){g.innerHTML="<div style='grid-column:1/-1;text-align:center;color:var(--muted2);padding:2.5rem 0'>Nothing matches that search. <button class='fb' onclick='clearFind()'>Show everything</button></div>";return;}
+  g.innerHTML=L.map(function(p){
     var tag=p.tag?"<span class='tag"+(p.tag==='Sale'?' sale':'')+"'>"+p.tag+"</span>":"";
     return "<div class='card'><div onclick=\"openPDP('"+p.id+"')\"><div class='im'>"+tag+imgCell(p)+"</div>"+
       "<div class='bd'><div class='ct'>"+p.catL+"</div><h3>"+esc(p.name)+"</h3>"+
@@ -510,7 +549,7 @@ function renderGrid(){
   }).join('');
   observe();
 }
-function filterCat(c){active=c;renderFilters();renderGrid();scrollToId('shop');}
+function filterCat(c){active=c;if(find){find='';document.getElementById('find').value='';}renderFilters();renderGrid();scrollToId('shop');}
 function scrollToId(id){document.getElementById(id).scrollIntoView({behavior:'smooth'});}
 
 var io;
