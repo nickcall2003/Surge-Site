@@ -469,7 +469,7 @@ function sfQuery(query,variables){
 }
 var CATLABEL={Tech:'Car Tech',Mounts:'Mounts & Holders',Lighting:'Lighting',Cleaning:'Cleaning & Detailing',Interior:'Interior & Organizers',Safety:'Safety & Tools',Bundles:'Bundles'};
 var CATICON={Tech:IC.display,Mounts:IC.mount,Lighting:IC.light,Cleaning:IC.clean,Interior:IC.org,Safety:IC.power,Bundles:IC.box};
-var CATDESC={Tech:'CarPlay, dash cam & charging',Mounts:'Magnetic & MagSafe phone mounts',Lighting:'LED kits & light-up coasters',Cleaning:'Vacuum & cleaning gel',Interior:'Organizers, hooks & gap fillers',Safety:'Tire inflator & jump starter',Bundles:'Buy together and save'};
+var CATDESC={Tech:'CarPlay, dash cam & charging',Mounts:'Magnetic & MagSafe phone mounts',Lighting:'LED kits & light-up coasters',Cleaning:'Towels, mitts, brushes & vacuum',Interior:'Organizers, hooks & gap fillers',Safety:'Roadside kit & tire inflator',Bundles:'Buy together and save'};
 var CATTILE_NAME={Tech:'Car Tech',Mounts:'Mounts & Holders',Lighting:'Ambient Lighting',Cleaning:'Cleaning & Detailing',Interior:'Interior & Organizers',Safety:'Safety & Tools',Bundles:'Bundles'};
 var TYPECAT={'car tech':'Tech','mounts':'Mounts','lighting':'Lighting','clean & interior':'Interior','interior & organizers':'Interior','cleaning & detailing':'Cleaning','safety & tools':'Safety','bundles':'Bundles'};
 function esc(t){return String(t==null?'':t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');}
@@ -565,7 +565,7 @@ function observe(){
 }
 
 function syncUI(){var n=cart.reduce(function(s,i){return s+i.qty;},0);['cb','cb2'].forEach(function(id){var b=document.getElementById(id);b.textContent=n;b.style.display=n?'inline-flex':'none';});document.getElementById('dtotal').textContent='$'+cart.reduce(function(s,i){return s+i.price*i.qty;},0).toFixed(2);}
-var FIRST=['wireless-carplay-adapter','led-car-interior-light-kit','portable-tire-inflator-jump-starter','roadside-emergency-kit','tech-essentials','magnetic-wireless-car-charger-mount','12v-car-vacuum','mirror-dash-cam-4k','seat-back-organizer'];
+var FIRST=['wireless-carplay-adapter','led-car-interior-light-kit','portable-tire-inflator-jump-starter','roadside-emergency-kit','turbo-vent-air-freshener','twisted-loop-drying-towel','tech-essentials','magnetic-wireless-car-charger-mount','12v-car-vacuum','mirror-dash-cam-4k','seat-back-organizer'];
 var FREE_AT=50;
 function renderCart(){var b=document.getElementById('db'),t=cart.reduce(function(s,i){return s+i.price*i.qty;},0),f=document.getElementById('fsm');
   f.innerHTML=!cart.length?'':t>=FREE_AT?"<b>You've got free US shipping.</b>":"Add <b>$"+(FREE_AT-t).toFixed(2)+"</b> more for free US shipping.";
